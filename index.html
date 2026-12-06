@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전주시 아동의 야간 귀갓길 개선</title>
+
+<!-- Fonts: 나눔명조(제목) · IBM Plex Sans KR(본문) · JetBrains Mono(라벨/수치) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   THEME — 밤길(야간 조명)
+   색을 바꾸려면 여기만 수정하세요.
+   =========================================== */
+:root {
+    --stage-bg: #05070d;          /* 화면 여백(레터박스) */
+    --slide-bg: #0B1020;          /* 슬라이드 기본 밤하늘 */
+    --night-top: #070a14;
+    --night-bottom: #141b33;
+    --lamp: #FFB547;              /* 가로등 주황빛 (강조색) */
+    --lamp-soft: rgba(255, 181, 71, 0.16);
+    --lamp-line: rgba(255, 181, 71, 0.45);
+    --text: #ECE6D8;              /* 본문 (따뜻한 미색) */
+    --text-2: #C9C3B5;
+    --muted: #8B93AE;             /* 보조 텍스트 */
+    --dim: #4b5270;               /* 꺼진 가로등/어두운 구간 */
+    --panel: rgba(20, 27, 51, 0.72);
+    --panel-line: rgba(139, 147, 174, 0.22);
+
+    --font-display: 'Nanum Myeongjo', serif;
+    --font-body: 'IBM Plex Sans KR', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    --pad-x: 150px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE — viewport-base.css (전체 포함)
+   =========================================== */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff); }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #fff); }
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; background: #fff; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* ===========================================
+   SLIDE ATMOSPHERE — 밤하늘 그라데이션 + 가로등 빛 웅덩이
+   각 슬라이드는 --gx/--gy 로 빛 위치를 바꿀 수 있음
+   =========================================== */
+.slide {
+    color: var(--text);
+    font-family: var(--font-body);
+    background:
+        radial-gradient(ellipse 560px 440px at var(--gx, 1500px) var(--gy, 900px), var(--lamp-soft), transparent 70%),
+        linear-gradient(180deg, var(--night-top) 0%, var(--slide-bg) 55%, var(--night-bottom) 100%);
+    transition: opacity 0.6s var(--ease), visibility 0.6s;
+}
+/* 미세한 별/노이즈 */
+.slide::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image:
+        radial-gradient(1px 1px at 12% 18%, rgba(236,230,216,.5), transparent),
+        radial-gradient(1px 1px at 34% 8%, rgba(236,230,216,.35), transparent),
+        radial-gradient(1px 1px at 58% 14%, rgba(236,230,216,.4), transparent),
+        radial-gradient(1px 1px at 81% 6%, rgba(236,230,216,.3), transparent),
+        radial-gradient(1px 1px at 92% 22%, rgba(236,230,216,.45), transparent),
+        radial-gradient(1px 1px at 46% 26%, rgba(236,230,216,.25), transparent);
+}
+
+/* ===========================================
+   SHARED TYPE
+   =========================================== */
+.kicker {
+    position: absolute; left: var(--pad-x); top: 110px;
+    font-family: var(--font-mono); font-size: 24px; letter-spacing: .2em; color: var(--muted);
+}
+.kicker b { color: var(--lamp); font-weight: 700; }
+.h2 {
+    position: absolute; left: var(--pad-x); top: 170px; width: 1620px;
+    font-family: var(--font-display); font-weight: 800; font-size: 84px; line-height: 1.22; letter-spacing: -.02em;
+}
+.glow { color: var(--lamp); text-shadow: 0 0 40px rgba(255,181,71,.4); }
+.mono { font-family: var(--font-mono); }
+
+/* ===========================================
+   GLOBAL CHROME — 하단 '귀갓길' 진행 막대 + 페이지 번호
+   슬라이드가 넘어갈수록 아이(점)가 센터→집으로 걸어감
+   =========================================== */
+.route {
+    position: absolute; left: var(--pad-x); right: var(--pad-x); top: 1000px; height: 2px; z-index: 5; pointer-events: none;
+    background: repeating-linear-gradient(90deg, rgba(236,230,216,.28) 0 14px, transparent 14px 30px);
+}
+.route-label {
+    position: absolute; top: 1018px; z-index: 5; pointer-events: none;
+    font-family: var(--font-mono); font-size: 18px; letter-spacing: .08em; color: var(--muted);
+}
+.route-label.start { left: var(--pad-x); }
+.route-label.end { right: var(--pad-x); }
+.walker {
+    position: absolute; top: 993px; left: var(--pad-x); z-index: 6; width: 16px; height: 16px; margin-left: -8px;
+    border-radius: 50%; background: var(--lamp); box-shadow: 0 0 22px 6px rgba(255,181,71,.55);
+    transition: left 0.9s var(--ease);
+}
+.walked {
+    position: absolute; top: 1000px; left: var(--pad-x); height: 2px; z-index: 5; width: 0;
+    background: var(--lamp); opacity: .7; transition: width 0.9s var(--ease);
+}
+.pager {
+    position: absolute; right: var(--pad-x); top: 110px; z-index: 5;
+    font-family: var(--font-mono); font-size: 22px; letter-spacing: .14em; color: var(--muted);
+}
+.pager b { color: var(--text); font-weight: 400; }
+
+/* ===========================================
+   REVEAL ANIMATION — 활성 슬라이드에서 순차 등장
+   =========================================== */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.slide.visible .reveal { opacity: 1; transform: none; }
+.slide.visible .d1 { transition-delay: .10s; }
+.slide.visible .d2 { transition-delay: .25s; }
+.slide.visible .d3 { transition-delay: .40s; }
+.slide.visible .d4 { transition-delay: .55s; }
+.slide.visible .d5 { transition-delay: .70s; }
+.slide.visible .d6 { transition-delay: .85s; }
+.slide.visible .d7 { transition-delay: 1.0s; }
+
+/* ===========================================
+   STREETLAMP — 가로등 부품 (켜짐/꺼짐)
+   =========================================== */
+.pole { position: absolute; width: 4px; background: #2a3150; }
+.pole::before {
+    content: ""; position: absolute; top: -6px; left: -14px; width: 32px; height: 10px; border-radius: 6px;
+    background: var(--lamp); box-shadow: 0 0 40px 12px rgba(255,181,71,.5);
+    animation: flick 5s infinite;
+}
+.pole.off::before { background: var(--dim); box-shadow: none; animation: none; }
+@keyframes flick { 0%,100%{opacity:1} 47%{opacity:1} 48%{opacity:.35} 50%{opacity:1} 51%{opacity:.6} 52%{opacity:1} }
+
+/* ===========================================
+   SLIDE 1 — TITLE
+   =========================================== */
+.s-title { --gx: 1480px; --gy: 880px; }
+.s-title h1 {
+    position: absolute; left: var(--pad-x); top: 250px;
+    font-family: var(--font-display); font-weight: 800; font-size: 124px; line-height: 1.18; letter-spacing: -.02em;
+}
+.s-title .sub { position: absolute; left: var(--pad-x); top: 610px; width: 940px; font-size: 34px; line-height: 1.6; color: var(--text-2); }
+.s-title .team { position: absolute; left: var(--pad-x); top: 820px; font-family: var(--font-mono); font-size: 22px; letter-spacing: .14em; color: var(--muted); }
+
+/* ===========================================
+   SLIDE 2 — AGENDA (가로등 4개가 차례로 켜짐)
+   =========================================== */
+.s-agenda { --gx: 960px; --gy: 1000px; }
+.agenda { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 420px; height: 560px; display: grid; grid-template-columns: repeat(4, 1fr); }
+.agenda .stop { position: relative; height: 100%; }
+.agenda .stop .pole { left: 0; bottom: 20px; height: 520px; }
+.agenda .stop .pole::before { opacity: 0; transition: opacity .4s; }
+.slide.visible .agenda .stop .pole::before { opacity: 1; }
+.slide.visible .agenda .stop:nth-child(1) .pole::before { transition-delay: .3s; }
+.slide.visible .agenda .stop:nth-child(2) .pole::before { transition-delay: .6s; }
+.slide.visible .agenda .stop:nth-child(3) .pole::before { transition-delay: .9s; }
+.slide.visible .agenda .stop:nth-child(4) .pole::before { transition-delay: 1.2s; }
+.agenda .num { position: absolute; left: 40px; top: 40px; font-family: var(--font-mono); font-size: 26px; color: var(--lamp); }
+.agenda .name { position: absolute; left: 40px; top: 90px; font-family: var(--font-display); font-weight: 800; font-size: 54px; line-height: 1.25; }
+.agenda .desc { position: absolute; left: 40px; top: 240px; width: 320px; font-size: 26px; line-height: 1.6; color: var(--muted); }
+
+/* ===========================================
+   SECTION STATEMENT SLIDES (큰 문장 한 줄)
+   =========================================== */
+.s-statement { --gx: 360px; --gy: 980px; }
+.statement {
+    position: absolute; left: var(--pad-x); top: 300px; width: 1500px;
+    font-family: var(--font-display); font-weight: 800; font-size: 100px; line-height: 1.3; letter-spacing: -.02em;
+}
+.statement-sub { position: absolute; left: var(--pad-x); top: 720px; width: 1200px; font-size: 36px; line-height: 1.6; color: var(--text-2); }
+
+/* ===========================================
+   SLIDE 4 — 안전 공백 다이어그램
+   =========================================== */
+.s-gap { --gx: 760px; --gy: 520px; }
+.flow { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 400px; height: 240px; }
+.flow .node {
+    position: absolute; top: 70px; padding: 26px 34px; border-radius: 14px;
+    background: var(--panel); border: 1.5px solid var(--panel-line);
+    font-size: 32px; font-weight: 700; white-space: nowrap;
+}
+.flow .seg { position: absolute; top: 112px; height: 6px; border-radius: 3px; }
+.flow .seg.lit { background: var(--lamp); box-shadow: 0 0 24px rgba(255,181,71,.6); }
+.flow .seg.dark { height: 4px; top: 113px; background: repeating-linear-gradient(90deg, var(--dim) 0 18px, transparent 18px 34px); }
+.flow .seg-label { position: absolute; top: 20px; font-family: var(--font-mono); font-size: 24px; letter-spacing: .06em; color: var(--lamp); text-align: center; }
+.flow .seg-label.dark { color: var(--muted); }
+.gap-tag {
+    position: absolute; top: 172px; padding: 12px 26px; border: 2px dashed var(--lamp); border-radius: 40px;
+    font-size: 30px; font-weight: 700; color: var(--lamp); white-space: nowrap;
+}
+.notes { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 700px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.note { padding: 34px 40px; border-left: 4px solid var(--lamp-line); background: rgba(20,27,51,.45); }
+.note .t { font-family: var(--font-mono); font-size: 22px; letter-spacing: .12em; color: var(--lamp); margin-bottom: 12px; }
+.note p { font-size: 32px; line-height: 1.5; }
+
+/* ===========================================
+   SLIDE 6 — 조사 범위 (3갈래 구분)
+   =========================================== */
+.s-scope { --gx: 1560px; --gy: 420px; }
+.scope-lead { position: absolute; left: var(--pad-x); top: 400px; width: 1600px; font-size: 36px; line-height: 1.6; color: var(--text-2); }
+.scope-lead b { color: var(--text); }
+.cols3 { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 560px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+.card {
+    position: relative; padding: 44px 44px 48px; border-radius: 18px; min-height: 300px;
+    background: var(--panel); border: 1.5px solid var(--panel-line);
+}
+.card .n { font-family: var(--font-mono); font-size: 24px; color: var(--muted); margin-bottom: 26px; }
+.card h3 { font-family: var(--font-display); font-weight: 800; font-size: 50px; line-height: 1.25; margin-bottom: 18px; }
+.card p { font-size: 28px; line-height: 1.55; color: var(--text-2); }
+.card.focus { border-color: var(--lamp-line); box-shadow: 0 0 60px rgba(255,181,71,.14) inset; }
+.card.focus .n, .card.focus h3 { color: var(--lamp); }
+
+/* ===========================================
+   SLIDE 7 — 일회성 조사 vs 상시 점검 비교
+   =========================================== */
+.s-compare { --gx: 1420px; --gy: 640px; }
+.compare { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 380px; display: grid; grid-template-columns: 1fr 120px 1fr; align-items: stretch; }
+.side { padding: 50px 54px; border-radius: 20px; }
+.side.before { background: rgba(20,27,51,.4); border: 1.5px dashed var(--dim); color: var(--muted); }
+.side.after { background: var(--panel); border: 1.5px solid var(--lamp-line); box-shadow: 0 0 80px rgba(255,181,71,.12); }
+.side .lab { font-family: var(--font-mono); font-size: 22px; letter-spacing: .14em; margin-bottom: 18px; }
+.side.after .lab { color: var(--lamp); }
+.side h3 { font-family: var(--font-display); font-weight: 800; font-size: 54px; line-height: 1.25; margin-bottom: 34px; }
+.side.after h3 { color: var(--text); }
+.side ul { list-style: none; }
+.side li { position: relative; padding-left: 34px; font-size: 30px; line-height: 1.5; margin-bottom: 18px; }
+.side li::before { content: ""; position: absolute; left: 0; top: 17px; width: 14px; height: 2px; background: currentColor; }
+.side.after li { color: var(--text-2); }
+.side.after li::before { background: var(--lamp); height: 3px; }
+.arrow { display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 56px; color: var(--lamp); }
+
+/* ===========================================
+   SLIDE 8 — 조사 위치 선정
+   =========================================== */
+.s-place { --gx: 1380px; --gy: 560px; }
+.place-left { position: absolute; left: var(--pad-x); top: 400px; width: 860px; }
+.reason { display: flex; gap: 30px; margin-bottom: 46px; }
+.reason .i { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--lamp); color: var(--lamp); font-family: var(--font-mono); font-size: 26px; display: flex; align-items: center; justify-content: center; }
+.reason h3 { font-size: 36px; font-weight: 700; margin-bottom: 8px; }
+.reason p { font-size: 28px; line-height: 1.5; color: var(--text-2); }
+.place-card {
+    position: absolute; left: 1120px; top: 380px; width: 650px; height: 520px; border-radius: 24px;
+    background: var(--panel); border: 1.5px solid var(--panel-line); overflow: hidden;
+}
+.place-card .big { position: absolute; left: 56px; top: 60px; font-family: var(--font-display); font-weight: 800; font-size: 150px; line-height: 1; color: var(--lamp); text-shadow: 0 0 50px rgba(255,181,71,.35); }
+.place-card .big small { font-size: 54px; margin-left: 10px; }
+.place-card .cap { position: absolute; left: 60px; top: 240px; font-size: 30px; color: var(--text-2); }
+.place-card .ends { position: absolute; left: 60px; right: 60px; top: 360px; display: flex; justify-content: space-between; font-size: 28px; font-weight: 700; }
+.place-card .line { position: absolute; left: 60px; right: 60px; top: 430px; height: 4px; background: repeating-linear-gradient(90deg, var(--lamp) 0 16px, transparent 16px 30px); }
+.place-card .line::before, .place-card .line::after { content: ""; position: absolute; top: -8px; width: 20px; height: 20px; border-radius: 50%; background: var(--lamp); }
+.place-card .line::before { left: -10px; } .place-card .line::after { right: -10px; }
+
+/* ===========================================
+   SLIDE 9 — 실제 조사 (경로 + 조도계 측정)
+   =========================================== */
+.s-survey { --gx: 960px; --gy: 820px; }
+.survey-lead { position: absolute; left: var(--pad-x); top: 380px; width: 1500px; font-size: 34px; line-height: 1.6; color: var(--text-2); }
+.street { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 520px; height: 420px; }
+.street .ground { position: absolute; left: 0; right: 0; bottom: 60px; height: 3px; background: rgba(236,230,216,.25); }
+.street .pole { bottom: 63px; height: 250px; }
+.street .pool { position: absolute; bottom: 40px; width: 240px; height: 60px; margin-left: -118px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,181,71,.35), transparent 70%); }
+.street .mark { position: absolute; bottom: 0; transform: translateX(-50%); font-family: var(--font-mono); font-size: 20px; white-space: nowrap; }
+.street .mark.lit { color: var(--lamp); }
+.street .mark.dark { color: var(--muted); }
+.street .endpt { position: absolute; top: 40px; font-size: 28px; font-weight: 700; }
+.legend { position: absolute; right: var(--pad-x); top: 560px; display: flex; flex-direction: column; gap: 14px; font-size: 24px; color: var(--text-2); }
+.legend span { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 12px; vertical-align: middle; }
+
+/* ===========================================
+   SLIDE 10 — 조사 중 어려움 (3 카드)
+   =========================================== */
+.s-hard { --gx: 400px; --gy: 300px; }
+.cols3.hard { top: 400px; }
+.cols3.hard .card { min-height: 480px; }
+.cols3.hard .card h3 { font-size: 54px; }
+.cols3.hard .card p { font-size: 30px; }
+.cols3.hard .card .q { position: absolute; left: 44px; right: 44px; bottom: 44px; padding-top: 22px; border-top: 1px solid var(--panel-line); font-family: var(--font-mono); font-size: 22px; letter-spacing: .04em; color: var(--lamp); }
+
+/* ===========================================
+   SLIDE 11 — CLOSING
+   =========================================== */
+.s-end { --gx: 1700px; --gy: 940px; }
+.s-end .statement { top: 330px; font-size: 92px; }
+.s-end .thanks { position: absolute; left: var(--pad-x); top: 780px; font-family: var(--font-mono); font-size: 28px; letter-spacing: .3em; color: var(--lamp); }
+
+/* ===========================================
+   INLINE EDITING — E 키 또는 왼쪽 위 모서리로 편집 모드
+   =========================================== */
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+    position: fixed; top: 18px; left: 18px; z-index: 10001; padding: 10px 16px; border-radius: 10px;
+    border: 1px solid var(--lamp-line); background: #141b33; color: var(--lamp); font: 14px var(--font-mono); cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+body.editing [contenteditable="true"] { outline: 1px dashed rgba(255,181,71,.45); outline-offset: 6px; }
+body.editing [contenteditable="true"]:focus { outline: 2px solid var(--lamp); }
+</style>
+</head>
+<body>
+
+<div class="edit-hotzone"></div>
+<button class="edit-toggle" id="editToggle" title="편집 모드 (E)">✎ 편집</button>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+    <!-- ===== 공통: 하단 귀갓길 진행 막대 + 페이지 ===== -->
+    <div class="route"></div>
+    <div class="walked" id="walked"></div>
+    <div class="walker" id="walker"></div>
+    <div class="route-label start">해님 지역아동센터</div>
+    <div class="route-label end">그린빌라</div>
+    <div class="pager" id="pager"></div>
+
+    <!-- ========== 1. 표지 ========== -->
+    <section class="slide s-title active">
+        <div class="kicker reveal d1">국제문제 해결 프로젝트 · <b>21:00</b> · 전주 용머리 마을</div>
+        <h1 class="reveal d2">전주시 아동의<br><span class="glow">야간 귀갓길</span> 개선</h1>
+        <p class="sub reveal d3">차량 지원도, 보호자 동행도 닿지 않는 마지막 도보 구간. 그 ‘안전 공백’의 밝기를 직접 걸으며 재었습니다.</p>
+        <div class="team reveal d4">제작 보고서 발표</div>
+        <div class="pole reveal d5" style="left:1380px; bottom:80px; height:340px"></div>
+        <div class="pole off reveal d5" style="left:1560px; bottom:80px; height:300px"></div>
+        <div class="pole reveal d5" style="left:1720px; bottom:80px; height:340px"></div>
+    </section>
+
+    <!-- ========== 2. 목차 ========== -->
+    <section class="slide s-agenda">
+        <div class="kicker reveal d1">CONTENTS</div>
+        <h2 class="h2 reveal d2">오늘 걸어갈 <span class="glow">네 구간</span></h2>
+        <div class="agenda">
+            <div class="stop reveal d2"><div class="pole"></div><div class="num">01</div><div class="name">문제의식</div><p class="desc">야간 귀갓길의 ‘안전 공백’</p></div>
+            <div class="stop reveal d3"><div class="pole"></div><div class="num">02</div><div class="name">아이디어<br>설계</div><p class="desc">일회성 조사에서 상시 관리체계로</p></div>
+            <div class="stop reveal d4"><div class="pole"></div><div class="num">03</div><div class="name">실제<br>조사 과정</div><p class="desc">위치 선정과 야간 조도 측정</p></div>
+            <div class="stop reveal d5"><div class="pole"></div><div class="num">04</div><div class="name">조사 중<br>어려움</div><p class="desc">기준 · 우선순위 · 점검 횟수</p></div>
+        </div>
+    </section>
+
+    <!-- ========== 3. 문제의식 — 문장 ========== -->
+    <section class="slide s-statement">
+        <div class="kicker reveal d1"><b>01</b> 문제의식 · 전주시 야간 귀갓길 치안</div>
+        <p class="statement reveal d2">해가 진 뒤,<br><span class="glow">어둡고 낙후된 골목</span>을<br>아이 혼자 걷는다면</p>
+        <p class="statement-sub reveal d3">늦은 시간 귀가하는 아동은 주변 환경 때문에 심리적 두려움과 압박감을 느낄 것이라 보고, 지역아동센터에서 집까지의 마지막 귀가 구간에 주목했습니다.</p>
+    </section>
+
+    <!-- ========== 4. 문제의식 — 안전 공백 ========== -->
+    <section class="slide s-gap">
+        <div class="kicker reveal d1"><b>01</b> 문제의식</div>
+        <h2 class="h2 reveal d2">아무도 닿지 않는 <span class="glow">마지막 도보 구간</span></h2>
+        <div class="flow">
+            <div class="node reveal d2" style="left:0">지역아동센터</div>
+            <div class="seg lit reveal d3" style="left:265px; width:380px"></div>
+            <div class="seg-label reveal d3" style="left:265px; width:380px">차량 지원 · 보호자 동행</div>
+            <div class="node reveal d3" style="left:660px">하차 지점</div>
+            <div class="seg dark reveal d4" style="left:880px; width:620px"></div>
+            <div class="seg-label dark reveal d4" style="left:880px; width:620px">혼자 걷는 마지막 길</div>
+            <div class="gap-tag reveal d5" style="left:1060px">‘안전 공백’</div>
+            <div class="node reveal d4" style="left:1515px">집</div>
+        </div>
+        <div class="notes">
+            <div class="note reveal d5"><div class="t">좁은 골목 · 주거지 안쪽</div><p>차량이 들어가기 어려워 결국 아이가 걸어야 하는 구간이 생긴다</p></div>
+            <div class="note reveal d6"><div class="t">시간에 따라 달라지는 길</div><p>하원 시간과 주변 상점 영업 여부에 따라 보행 환경이 바뀐다</p></div>
+        </div>
+    </section>
+
+    <!-- ========== 5. 아이디어 설계 — 문장 ========== -->
+    <section class="slide s-statement" style="--gx:1560px; --gy:980px">
+        <div class="kicker reveal d1"><b>02</b> 아이디어 설계</div>
+        <p class="statement reveal d2">한 번의 조사에서<br><span class="glow">고령자가 함께하는</span><br>지속적인 관리체계로</p>
+        <p class="statement-sub reveal d3">조사로 끝나지 않고, 동네의 밤길을 계속 지켜볼 수 있는 구조를 설계했습니다.</p>
+    </section>
+
+    <!-- ========== 6. 아이디어 설계 — 조사 범위 ========== -->
+    <section class="slide s-scope">
+        <div class="kicker reveal d1"><b>02</b> 아이디어 설계 · 조사 범위 확정</div>
+        <h2 class="h2 reveal d2">‘야간 연장 돌봄’ ≠ <span class="glow">단독 귀가</span></h2>
+        <p class="scope-lead reveal d3">특정 지역아동센터를 정해 야간 연장 돌봄 이후의 귀가를 조사하되, <b>센터 실무자 인터뷰</b>로 귀가 방식을 나누어 확인합니다.</p>
+        <div class="cols3">
+            <div class="card reveal d4"><div class="n">A</div><h3>보호자 인계</h3><p>보호자가 센터에서 직접 아이를 데려가는 경우</p></div>
+            <div class="card reveal d5"><div class="n">B</div><h3>차량 운행</h3><p>센터 차량으로 집 근처까지 이동하는 경우</p></div>
+            <div class="card focus reveal d6"><div class="n">C · 핵심 조사 대상</div><h3>하차 후 도보 구간</h3><p>차에서 내린 뒤 집까지 혼자 걷는 길</p></div>
+        </div>
+    </section>
+
+    <!-- ========== 7. 아이디어 설계 — 상시 점검 방식 ========== -->
+    <section class="slide s-compare">
+        <div class="kicker reveal d1"><b>02</b> 아이디어 설계 · 상시 점검 방식</div>
+        <h2 class="h2 reveal d2">밤길은 계속 변한다, <span class="glow">점검도 계속돼야</span> 한다</h2>
+        <div class="compare">
+            <div class="side before reveal d3">
+                <div class="lab">BEFORE</div>
+                <h3>대학생 팀의<br>일회성 현장 조사</h3>
+                <ul>
+                    <li>조명 고장, 적치물 발생 등 계속되는 변화를 반영하기 어려움</li>
+                    <li>시설 개선 후에도 관리가 끊길 수 있음</li>
+                </ul>
+            </div>
+            <div class="arrow reveal d4">→</div>
+            <div class="side after reveal d5">
+                <div class="lab">AFTER</div>
+                <h3>지역 고령자<br>유급 보행환경 조사원</h3>
+                <ul>
+                    <li>교육을 받은 지역 고령자가 조사원으로 참여</li>
+                    <li>정기적으로 길을 걸으며 상시 점검</li>
+                    <li>개선 이후에도 관리가 이어지는 구조</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 8. 조사 과정 — 위치 선정 ========== -->
+    <section class="slide s-place">
+        <div class="kicker reveal d1"><b>03</b> 실제 조사 과정 · 3-1 조사 위치 선정</div>
+        <h2 class="h2 reveal d2">왜 <span class="glow">용머리 마을</span>인가</h2>
+        <div class="place-left">
+            <div class="reason reveal d3"><div class="i">1</div><div><h3>실제 야간 연장 돌봄 운영</h3><p>‘해님 지역아동센터’가 마을 안에서 실제로 운영 중</p></div></div>
+            <div class="reason reveal d4"><div class="i">2</div><div><h3>상대적으로 낙후된 지역</h3><p>전주시의 다른 동네에 비해 보행 환경이 낙후됨</p></div></div>
+        </div>
+        <div class="place-card reveal d4">
+            <div class="big">15<small>분</small></div>
+            <div class="cap">센터에서 도보로 걸리는 조사 구간</div>
+            <div class="ends"><span>해님 지역아동센터</span><span>그린빌라</span></div>
+            <div class="line"></div>
+        </div>
+    </section>
+
+    <!-- ========== 9. 조사 과정 — 실제 조사 ========== -->
+    <section class="slide s-survey">
+        <div class="kicker reveal d1"><b>03</b> 실제 조사 과정 · 3-2 실제 조사</div>
+        <h2 class="h2 reveal d2">조도계를 들고, <span class="glow">골목마다</span> 멈춰 섰다</h2>
+        <p class="survey-lead reveal d3">해님 지역아동센터에서 빌라촌의 ‘그린빌라’까지 야간 조도를 측정했습니다. 가로등 아래뿐 아니라 <b style="color:var(--text)">가로등이 아예 없어 시야 확보가 어려운 곳</b>까지 모두 체크했습니다.</p>
+        <div class="street reveal d4">
+            <div class="endpt" style="left:0">센터 출발</div>
+            <div class="endpt" style="right:0">그린빌라 도착</div>
+            <div class="ground"></div>
+            <div class="pool" style="left:180px"></div><div class="pole" style="left:180px"></div>
+            <div class="pool" style="left:560px"></div><div class="pole" style="left:560px"></div>
+            <div class="pole off" style="left:1080px"></div>
+            <div class="pool" style="left:1400px"></div><div class="pole" style="left:1400px"></div>
+            <div class="mark lit" style="left:180px">● 측정</div>
+            <div class="mark lit" style="left:560px">● 측정</div>
+            <div class="mark dark" style="left:820px">○ 측정 · 가로등 없음</div>
+            <div class="mark dark" style="left:1080px">○ 측정 · 어두운 구간</div>
+            <div class="mark lit" style="left:1400px">● 측정</div>
+        </div>
+    </section>
+
+    <!-- ========== 10. 조사 중 어려움 ========== -->
+    <section class="slide s-hard">
+        <div class="kicker reveal d1"><b>04</b> 조사 중 어려움</div>
+        <h2 class="h2 reveal d2">걸으면서 마주친 <span class="glow">세 가지 질문</span></h2>
+        <div class="cols3 hard">
+            <div class="card reveal d3"><div class="n">4-1</div><h3>조도 기준</h3><p>아이가 어느 밝기부터 두려움을 느끼는지는 사람마다 다르다. 그래서 기준을 보수적으로 잡았다.</p><div class="q">얼마나 밝아야 ‘안전’한가?</div></div>
+            <div class="card reveal d4"><div class="n">4-2</div><h3>지원 우선순위</h3><p>주민 의견을 모아 개선 순서를 정하려 했지만, 시간과 인력의 한계가 있었다.</p><div class="q">어디부터 밝혀야 하는가?</div></div>
+            <div class="card reveal d5"><div class="n">4-3</div><h3>점검 횟수</h3><p>가로등 수명과 설치 기간을 고려해 점검 주기를 정하는 일이 쉽지 않았다.</p><div class="q">얼마나 자주 확인해야 하는가?</div></div>
+        </div>
+    </section>
+
+    <!-- ========== 11. 마무리 ========== -->
+    <section class="slide s-end">
+        <div class="kicker reveal d1">마무리</div>
+        <p class="statement reveal d2">아이의 마지막 15분을<br>밝히는 일은, <span class="glow">계속<br>지켜보는 일</span>입니다</p>
+        <div class="thanks reveal d3">감사합니다</div>
+        <div class="pole reveal d4" style="left:1700px; bottom:80px; height:360px"></div>
+    </section>
+
+</main>
+</div>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   키보드(←→ ↑↓ Space PageUp/Down Home/End), 휠, 스와이프
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = [...document.querySelectorAll('.slide')];
+        this.stage = document.getElementById('deckStage');
+        this.walker = document.getElementById('walker');
+        this.walked = document.getElementById('walked');
+        this.pager = document.getElementById('pager');
+        this.current = 0;
+        this.setupStageScale();
+        this.setupKeyboard();
+        this.setupWheel();
+        this.setupTouch();
+        const fromHash = parseInt(location.hash.slice(1), 10);
+        this.show(Number.isFinite(fromHash) ? fromHash - 1 : 0);
+    }
+
+    /* 1920×1080 스테이지를 창 크기에 맞춰 통째로 확대/축소 */
+    setupStageScale() {
+        const scale = () => {
+            const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+            const x = (innerWidth - 1920 * k) / 2, y = (innerHeight - 1080 * k) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
+        };
+        scale();
+        addEventListener('resize', scale);
+    }
+
+    setupKeyboard() {
+        document.addEventListener('keydown', (e) => {
+            if (document.body.classList.contains('editing')) return;
+            if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); this.show(this.current + 1); }
+            if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); this.show(this.current - 1); }
+            if (e.key === 'Home') this.show(0);
+            if (e.key === 'End') this.show(this.slides.length - 1);
+        });
+    }
+
+    setupWheel() {
+        let lock = false;
+        addEventListener('wheel', (e) => {
+            if (lock || document.body.classList.contains('editing') || Math.abs(e.deltaY) < 20) return;
+            lock = true; setTimeout(() => lock = false, 700);
+            this.show(this.current + (e.deltaY > 0 ? 1 : -1));
+        }, { passive: true });
+    }
+
+    setupTouch() {
+        let sx = 0, sy = 0;
+        addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+        addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) this.show(this.current + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+    }
+
+    show(i) {
+        this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+        this.slides.forEach((s, n) => {
+            s.classList.toggle('active', n === this.current);
+            s.classList.toggle('visible', n === this.current);
+        });
+        /* 하단 경로: 센터(왼쪽)에서 그린빌라(오른쪽)까지 걸어감 */
+        const t = this.current / (this.slides.length - 1);
+        const span = 1920 - 150 * 2;
+        this.walker.style.left = (150 + span * t) + 'px';
+        this.walked.style.width = (span * t) + 'px';
+        const pad = (n) => String(n).padStart(2, '0');
+        this.pager.innerHTML = `<b>${pad(this.current + 1)}</b> / ${pad(this.slides.length)}`;
+        history.replaceState(null, '', '#' + (this.current + 1));
+    }
+}
+const deck = new SlidePresentation();
+
+/* ===========================================
+   INLINE EDITOR — E 키 / 왼쪽 위 모서리 클릭
+   수정 내용은 브라우저에 자동 저장, Ctrl+S 로 HTML 파일 저장
+   =========================================== */
+const editor = {
+    isActive: false,
+    key: 'night-walk-deck-edits',
+    targets() { return [...document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide .kicker, .slide .node, .slide .seg-label, .slide .gap-tag, .slide .t, .slide .lab, .slide .q, .slide .name, .slide .num, .slide .n, .slide .cap, .slide .ends span, .slide .mark, .slide .endpt, .slide .thanks, .slide .team, .slide .big')]; },
+    load() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(this.key) || '{}');
+            this.targets().forEach((el, i) => { if (saved[i] != null) el.innerHTML = saved[i]; });
+        } catch (e) {}
+    },
+    save() {
+        const data = {};
+        this.targets().forEach((el, i) => data[i] = el.innerHTML);
+        localStorage.setItem(this.key, JSON.stringify(data));
+    },
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        this.targets().forEach(el => el.setAttribute('contenteditable', this.isActive ? 'true' : 'false'));
+        const btn = document.getElementById('editToggle');
+        btn.classList.toggle('active', this.isActive);
+        btn.textContent = this.isActive ? '✓ 편집 끝내기' : '✎ 편집';
+        if (!this.isActive) this.save();
+    },
+    download() {
+        this.save();
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+        clone.querySelector('body').classList.remove('editing');
+        const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = '야간귀갓길_발표.html';
+        a.click();
+    }
+};
+editor.load();
+document.addEventListener('input', () => editor.save());
+
+const hotzone = document.querySelector('.edit-hotzone');
+const editToggle = document.getElementById('editToggle');
+let hideTimeout = null;
+editToggle.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); });
+hotzone.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+editToggle.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+document.addEventListener('keydown', (e) => {
+    if ((e.key === 'e' || e.key === 'E') && e.target.getAttribute('contenteditable') !== 'true') editor.toggleEditMode();
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); editor.download(); }
+    if (e.key === 'Escape' && editor.isActive) editor.toggleEditMode();
+});
+</script>
+</body>
+</html>
