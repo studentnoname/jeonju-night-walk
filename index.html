@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>전주시 아동의 야간 귀갓길 개선</title>
+<title>전주 밤길 — 조도 실측과 주민 제보로 만드는 야간 귀갓길 개선</title>
 
 <!-- Fonts: 나눔명조(제목) · IBM Plex Sans KR(본문) · JetBrains Mono(라벨/수치) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,17 +16,18 @@
    색을 바꾸려면 여기만 수정하세요.
    =========================================== */
 :root {
-    --stage-bg: #05070d;          /* 화면 여백(레터박스) */
-    --slide-bg: #0B1020;          /* 슬라이드 기본 밤하늘 */
+    --stage-bg: #05070d;
+    --slide-bg: #0B1020;
     --night-top: #070a14;
     --night-bottom: #141b33;
     --lamp: #FFB547;              /* 가로등 주황빛 (강조색) */
     --lamp-soft: rgba(255, 181, 71, 0.16);
     --lamp-line: rgba(255, 181, 71, 0.45);
-    --text: #ECE6D8;              /* 본문 (따뜻한 미색) */
+    --alert: #FF6B5B;             /* 기준 미만 어두운 지점(빨간 점) */
+    --text: #ECE6D8;
     --text-2: #C9C3B5;
-    --muted: #8B93AE;             /* 보조 텍스트 */
-    --dim: #4b5270;               /* 꺼진 가로등/어두운 구간 */
+    --muted: #8B93AE;
+    --dim: #4b5270;
     --panel: rgba(20, 27, 51, 0.72);
     --panel-line: rgba(139, 147, 174, 0.22);
 
@@ -63,8 +64,7 @@ img, video, canvas, svg { max-width: 100%; max-height: 100%; }
 }
 
 /* ===========================================
-   SLIDE ATMOSPHERE — 밤하늘 그라데이션 + 가로등 빛 웅덩이
-   각 슬라이드는 --gx/--gy 로 빛 위치를 바꿀 수 있음
+   SLIDE ATMOSPHERE — 밤하늘 + 가로등 빛 웅덩이(--gx/--gy)
    =========================================== */
 .slide {
     color: var(--text);
@@ -74,7 +74,6 @@ img, video, canvas, svg { max-width: 100%; max-height: 100%; }
         linear-gradient(180deg, var(--night-top) 0%, var(--slide-bg) 55%, var(--night-bottom) 100%);
     transition: opacity 0.6s var(--ease), visibility 0.6s;
 }
-/* 미세한 별/노이즈 */
 .slide::before {
     content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
     background-image:
@@ -87,7 +86,7 @@ img, video, canvas, svg { max-width: 100%; max-height: 100%; }
 }
 
 /* ===========================================
-   SHARED TYPE
+   SHARED TYPE & LAYOUT
    =========================================== */
 .kicker {
     position: absolute; left: var(--pad-x); top: 110px;
@@ -96,23 +95,47 @@ img, video, canvas, svg { max-width: 100%; max-height: 100%; }
 .kicker b { color: var(--lamp); font-weight: 700; }
 .h2 {
     position: absolute; left: var(--pad-x); top: 170px; width: 1620px;
-    font-family: var(--font-display); font-weight: 800; font-size: 84px; line-height: 1.22; letter-spacing: -.02em;
+    font-family: var(--font-display); font-weight: 800; font-size: 80px; line-height: 1.22; letter-spacing: -.02em;
 }
 .glow { color: var(--lamp); text-shadow: 0 0 40px rgba(255,181,71,.4); }
-.mono { font-family: var(--font-mono); }
+.lead { position: absolute; left: var(--pad-x); top: 330px; width: 1620px; font-size: 32px; line-height: 1.6; color: var(--text-2); }
+.lead b { color: var(--text); }
+.body { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 380px; }
+.body.low { top: 440px; }
+
+/* 카드 그리드 */
+.grid { display: grid; gap: 32px; }
+.g2 { grid-template-columns: repeat(2, 1fr); }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+.card {
+    position: relative; padding: 40px 42px 44px; border-radius: 18px;
+    background: var(--panel); border: 1.5px solid var(--panel-line);
+}
+.card .n { font-family: var(--font-mono); font-size: 22px; letter-spacing: .08em; color: var(--muted); margin-bottom: 20px; }
+.card h3 { font-family: var(--font-display); font-weight: 800; font-size: 44px; line-height: 1.25; margin-bottom: 16px; }
+.card p { font-size: 27px; line-height: 1.55; color: var(--text-2); }
+.card ul { list-style: none; }
+.card li { position: relative; padding-left: 28px; font-size: 26px; line-height: 1.5; color: var(--text-2); margin-bottom: 10px; }
+.card li::before { content: ""; position: absolute; left: 0; top: 17px; width: 12px; height: 3px; background: var(--lamp); }
+.card.focus { border-color: var(--lamp-line); box-shadow: 0 0 70px rgba(255,181,71,.13) inset; }
+.card.focus .n, .card.focus h3 { color: var(--lamp); }
+.card.muted { background: rgba(20,27,51,.4); border-style: dashed; border-color: var(--dim); }
+
+/* 큰 숫자 통계 */
+.stat .v { font-family: var(--font-display); font-weight: 800; font-size: 120px; line-height: 1; color: var(--lamp); text-shadow: 0 0 40px rgba(255,181,71,.3); }
+.stat .v small { font-size: 44px; margin-left: 8px; color: var(--text); text-shadow: none; }
+.stat .k { margin-top: 22px; font-size: 32px; font-weight: 700; }
+.stat .c { margin-top: 10px; font-size: 24px; line-height: 1.5; color: var(--muted); }
 
 /* ===========================================
    GLOBAL CHROME — 하단 '귀갓길' 진행 막대 + 페이지 번호
-   슬라이드가 넘어갈수록 아이(점)가 센터→집으로 걸어감
    =========================================== */
 .route {
     position: absolute; left: var(--pad-x); right: var(--pad-x); top: 1000px; height: 2px; z-index: 5; pointer-events: none;
     background: repeating-linear-gradient(90deg, rgba(236,230,216,.28) 0 14px, transparent 14px 30px);
 }
-.route-label {
-    position: absolute; top: 1018px; z-index: 5; pointer-events: none;
-    font-family: var(--font-mono); font-size: 18px; letter-spacing: .08em; color: var(--muted);
-}
+.route-label { position: absolute; top: 1018px; z-index: 5; pointer-events: none; font-family: var(--font-mono); font-size: 18px; letter-spacing: .08em; color: var(--muted); }
 .route-label.start { left: var(--pad-x); }
 .route-label.end { right: var(--pad-x); }
 .walker {
@@ -120,18 +143,12 @@ img, video, canvas, svg { max-width: 100%; max-height: 100%; }
     border-radius: 50%; background: var(--lamp); box-shadow: 0 0 22px 6px rgba(255,181,71,.55);
     transition: left 0.9s var(--ease);
 }
-.walked {
-    position: absolute; top: 1000px; left: var(--pad-x); height: 2px; z-index: 5; width: 0;
-    background: var(--lamp); opacity: .7; transition: width 0.9s var(--ease);
-}
-.pager {
-    position: absolute; right: var(--pad-x); top: 110px; z-index: 5;
-    font-family: var(--font-mono); font-size: 22px; letter-spacing: .14em; color: var(--muted);
-}
+.walked { position: absolute; top: 1000px; left: var(--pad-x); height: 2px; z-index: 5; width: 0; background: var(--lamp); opacity: .7; transition: width 0.9s var(--ease); }
+.pager { position: absolute; right: var(--pad-x); top: 110px; z-index: 5; font-family: var(--font-mono); font-size: 22px; letter-spacing: .14em; color: var(--muted); }
 .pager b { color: var(--text); font-weight: 400; }
 
 /* ===========================================
-   REVEAL ANIMATION — 활성 슬라이드에서 순차 등장
+   REVEAL ANIMATION
    =========================================== */
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
 .slide.visible .reveal { opacity: 1; transform: none; }
@@ -142,180 +159,185 @@ img, video, canvas, svg { max-width: 100%; max-height: 100%; }
 .slide.visible .d5 { transition-delay: .70s; }
 .slide.visible .d6 { transition-delay: .85s; }
 .slide.visible .d7 { transition-delay: 1.0s; }
+.slide.visible .d8 { transition-delay: 1.15s; }
 
 /* ===========================================
-   STREETLAMP — 가로등 부품 (켜짐/꺼짐)
+   STREETLAMP 부품 (켜짐 / 꺼짐)
    =========================================== */
 .pole { position: absolute; width: 4px; background: #2a3150; }
 .pole::before {
     content: ""; position: absolute; top: -6px; left: -14px; width: 32px; height: 10px; border-radius: 6px;
-    background: var(--lamp); box-shadow: 0 0 40px 12px rgba(255,181,71,.5);
-    animation: flick 5s infinite;
+    background: var(--lamp); box-shadow: 0 0 40px 12px rgba(255,181,71,.5); animation: flick 5s infinite;
 }
 .pole.off::before { background: var(--dim); box-shadow: none; animation: none; }
 @keyframes flick { 0%,100%{opacity:1} 47%{opacity:1} 48%{opacity:.35} 50%{opacity:1} 51%{opacity:.6} 52%{opacity:1} }
 
 /* ===========================================
-   SLIDE 1 — TITLE
+   1. TITLE
    =========================================== */
 .s-title { --gx: 1480px; --gy: 880px; }
-.s-title h1 {
-    position: absolute; left: var(--pad-x); top: 250px;
-    font-family: var(--font-display); font-weight: 800; font-size: 124px; line-height: 1.18; letter-spacing: -.02em;
-}
-.s-title .sub { position: absolute; left: var(--pad-x); top: 610px; width: 940px; font-size: 34px; line-height: 1.6; color: var(--text-2); }
-.s-title .team { position: absolute; left: var(--pad-x); top: 820px; font-family: var(--font-mono); font-size: 22px; letter-spacing: .14em; color: var(--muted); }
+.s-title h1 { position: absolute; left: var(--pad-x); top: 230px; font-family: var(--font-display); font-weight: 800; font-size: 100px; line-height: 1.22; letter-spacing: -.02em; }
+.s-title .sub { position: absolute; left: var(--pad-x); top: 520px; width: 1100px; font-size: 34px; line-height: 1.6; color: var(--text-2); }
+.s-title .team { position: absolute; left: var(--pad-x); top: 760px; }
+.s-title .team .tn { font-family: var(--font-mono); font-size: 26px; letter-spacing: .14em; color: var(--lamp); margin-bottom: 16px; }
+.s-title .team .tm { font-size: 26px; color: var(--muted); }
+.s-title .team .tm b { color: var(--text); font-weight: 500; margin-right: 4px; }
 
 /* ===========================================
-   SLIDE 2 — AGENDA (가로등 4개가 차례로 켜짐)
+   2. AGENDA (가로등 5개)
    =========================================== */
 .s-agenda { --gx: 960px; --gy: 1000px; }
-.agenda { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 420px; height: 560px; display: grid; grid-template-columns: repeat(4, 1fr); }
+.agenda { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 400px; height: 580px; display: grid; grid-template-columns: repeat(5, 1fr); }
 .agenda .stop { position: relative; height: 100%; }
-.agenda .stop .pole { left: 0; bottom: 20px; height: 520px; }
-.agenda .stop .pole::before { opacity: 0; transition: opacity .4s; }
-.slide.visible .agenda .stop .pole::before { opacity: 1; }
-.slide.visible .agenda .stop:nth-child(1) .pole::before { transition-delay: .3s; }
-.slide.visible .agenda .stop:nth-child(2) .pole::before { transition-delay: .6s; }
-.slide.visible .agenda .stop:nth-child(3) .pole::before { transition-delay: .9s; }
-.slide.visible .agenda .stop:nth-child(4) .pole::before { transition-delay: 1.2s; }
-.agenda .num { position: absolute; left: 40px; top: 40px; font-family: var(--font-mono); font-size: 26px; color: var(--lamp); }
-.agenda .name { position: absolute; left: 40px; top: 90px; font-family: var(--font-display); font-weight: 800; font-size: 54px; line-height: 1.25; }
-.agenda .desc { position: absolute; left: 40px; top: 240px; width: 320px; font-size: 26px; line-height: 1.6; color: var(--muted); }
+.agenda .stop .pole { left: 0; bottom: 20px; height: 540px; }
+.agenda .num { position: absolute; left: 34px; top: 40px; font-family: var(--font-mono); font-size: 26px; color: var(--lamp); }
+.agenda .name { position: absolute; left: 34px; top: 90px; font-family: var(--font-display); font-weight: 800; font-size: 46px; line-height: 1.3; }
+.agenda .desc { position: absolute; left: 34px; top: 250px; width: 260px; font-size: 24px; line-height: 1.6; color: var(--muted); }
 
 /* ===========================================
-   SECTION STATEMENT SLIDES (큰 문장 한 줄)
+   STATEMENT SLIDES
    =========================================== */
-.s-statement { --gx: 360px; --gy: 980px; }
-.statement {
-    position: absolute; left: var(--pad-x); top: 300px; width: 1500px;
-    font-family: var(--font-display); font-weight: 800; font-size: 100px; line-height: 1.3; letter-spacing: -.02em;
-}
-.statement-sub { position: absolute; left: var(--pad-x); top: 720px; width: 1200px; font-size: 36px; line-height: 1.6; color: var(--text-2); }
+.statement { position: absolute; left: var(--pad-x); top: 290px; width: 1560px; font-family: var(--font-display); font-weight: 800; font-size: 96px; line-height: 1.3; letter-spacing: -.02em; }
+.statement-sub { position: absolute; left: var(--pad-x); top: 720px; width: 1300px; font-size: 32px; line-height: 1.6; color: var(--text-2); }
+.source { position: absolute; left: var(--pad-x); top: 880px; font-family: var(--font-mono); font-size: 20px; color: var(--muted); letter-spacing: .04em; }
 
 /* ===========================================
-   SLIDE 4 — 안전 공백 다이어그램
+   3. 원도심 vs 신도시
+   =========================================== */
+.city { height: 500px; padding: 48px 52px; border-radius: 22px; position: relative; overflow: hidden; }
+.city.new { background: radial-gradient(ellipse at 50% 120%, rgba(255,181,71,.35), transparent 70%), var(--panel); border: 1.5px solid var(--lamp-line); }
+.city.old { background: rgba(10,14,28,.8); border: 1.5px dashed var(--dim); }
+.city .lab { font-family: var(--font-mono); font-size: 22px; letter-spacing: .14em; margin-bottom: 18px; color: var(--muted); }
+.city.new .lab { color: var(--lamp); }
+.city h3 { font-family: var(--font-display); font-weight: 800; font-size: 56px; margin-bottom: 26px; }
+.city p { font-size: 28px; line-height: 1.6; color: var(--text-2); }
+.city.old h3, .city.old p { color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+.chip { padding: 10px 22px; border-radius: 40px; font-size: 24px; border: 1.5px solid var(--lamp-line); color: var(--lamp); }
+.city.old .chip { border-color: var(--dim); color: var(--muted); }
+
+/* ===========================================
+   4. 안전 공백 다이어그램
    =========================================== */
 .s-gap { --gx: 760px; --gy: 520px; }
-.flow { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 400px; height: 240px; }
-.flow .node {
-    position: absolute; top: 70px; padding: 26px 34px; border-radius: 14px;
-    background: var(--panel); border: 1.5px solid var(--panel-line);
-    font-size: 32px; font-weight: 700; white-space: nowrap;
-}
+.flow { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 380px; height: 240px; }
+.flow .node { position: absolute; top: 70px; padding: 26px 34px; border-radius: 14px; background: var(--panel); border: 1.5px solid var(--panel-line); font-size: 32px; font-weight: 700; white-space: nowrap; }
 .flow .seg { position: absolute; top: 112px; height: 6px; border-radius: 3px; }
 .flow .seg.lit { background: var(--lamp); box-shadow: 0 0 24px rgba(255,181,71,.6); }
 .flow .seg.dark { height: 4px; top: 113px; background: repeating-linear-gradient(90deg, var(--dim) 0 18px, transparent 18px 34px); }
-.flow .seg-label { position: absolute; top: 20px; font-family: var(--font-mono); font-size: 24px; letter-spacing: .06em; color: var(--lamp); text-align: center; }
+.flow .seg-label { position: absolute; top: 20px; font-family: var(--font-mono); font-size: 24px; color: var(--lamp); text-align: center; }
 .flow .seg-label.dark { color: var(--muted); }
-.gap-tag {
-    position: absolute; top: 172px; padding: 12px 26px; border: 2px dashed var(--lamp); border-radius: 40px;
-    font-size: 30px; font-weight: 700; color: var(--lamp); white-space: nowrap;
-}
-.notes { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 700px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-.note { padding: 34px 40px; border-left: 4px solid var(--lamp-line); background: rgba(20,27,51,.45); }
-.note .t { font-family: var(--font-mono); font-size: 22px; letter-spacing: .12em; color: var(--lamp); margin-bottom: 12px; }
-.note p { font-size: 32px; line-height: 1.5; }
+.gap-tag { position: absolute; top: 172px; padding: 12px 26px; border: 2px dashed var(--lamp); border-radius: 40px; font-size: 30px; font-weight: 700; color: var(--lamp); white-space: nowrap; }
+.notes { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 680px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.note { padding: 30px 36px; border-left: 4px solid var(--lamp-line); background: rgba(20,27,51,.45); }
+.note .t { font-family: var(--font-mono); font-size: 20px; letter-spacing: .1em; color: var(--lamp); margin-bottom: 12px; }
+.note p { font-size: 27px; line-height: 1.5; }
 
 /* ===========================================
-   SLIDE 6 — 조사 범위 (3갈래 구분)
+   6. 목표 (번호 리스트)
    =========================================== */
-.s-scope { --gx: 1560px; --gy: 420px; }
-.scope-lead { position: absolute; left: var(--pad-x); top: 400px; width: 1600px; font-size: 36px; line-height: 1.6; color: var(--text-2); }
-.scope-lead b { color: var(--text); }
-.cols3 { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 560px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
-.card {
-    position: relative; padding: 44px 44px 48px; border-radius: 18px; min-height: 300px;
-    background: var(--panel); border: 1.5px solid var(--panel-line);
-}
-.card .n { font-family: var(--font-mono); font-size: 24px; color: var(--muted); margin-bottom: 26px; }
-.card h3 { font-family: var(--font-display); font-weight: 800; font-size: 50px; line-height: 1.25; margin-bottom: 18px; }
-.card p { font-size: 28px; line-height: 1.55; color: var(--text-2); }
-.card.focus { border-color: var(--lamp-line); box-shadow: 0 0 60px rgba(255,181,71,.14) inset; }
-.card.focus .n, .card.focus h3 { color: var(--lamp); }
+.goals { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 60px; }
+.goal { display: flex; gap: 28px; align-items: flex-start; padding: 30px 0; border-top: 1px solid var(--panel-line); }
+.goal .i { flex: none; width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--lamp); color: var(--lamp); font-family: var(--font-mono); font-size: 24px; display: flex; align-items: center; justify-content: center; }
+.goal h3 { font-size: 34px; font-weight: 700; margin-bottom: 8px; }
+.goal p { font-size: 26px; line-height: 1.5; color: var(--text-2); }
 
 /* ===========================================
-   SLIDE 7 — 일회성 조사 vs 상시 점검 비교
+   7. 타임라인
    =========================================== */
-.s-compare { --gx: 1420px; --gy: 640px; }
-.compare { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 380px; display: grid; grid-template-columns: 1fr 120px 1fr; align-items: stretch; }
-.side { padding: 50px 54px; border-radius: 20px; }
-.side.before { background: rgba(20,27,51,.4); border: 1.5px dashed var(--dim); color: var(--muted); }
-.side.after { background: var(--panel); border: 1.5px solid var(--lamp-line); box-shadow: 0 0 80px rgba(255,181,71,.12); }
-.side .lab { font-family: var(--font-mono); font-size: 22px; letter-spacing: .14em; margin-bottom: 18px; }
-.side.after .lab { color: var(--lamp); }
-.side h3 { font-family: var(--font-display); font-weight: 800; font-size: 54px; line-height: 1.25; margin-bottom: 34px; }
-.side.after h3 { color: var(--text); }
-.side ul { list-style: none; }
-.side li { position: relative; padding-left: 34px; font-size: 30px; line-height: 1.5; margin-bottom: 18px; }
-.side li::before { content: ""; position: absolute; left: 0; top: 17px; width: 14px; height: 2px; background: currentColor; }
-.side.after li { color: var(--text-2); }
-.side.after li::before { background: var(--lamp); height: 3px; }
-.arrow { display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 56px; color: var(--lamp); }
+.timeline { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 400px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 24px; }
+.timeline::before { content: ""; position: absolute; left: 0; right: 0; top: 18px; height: 2px; background: repeating-linear-gradient(90deg, rgba(236,230,216,.3) 0 12px, transparent 12px 24px); }
+.tl { position: relative; padding-top: 64px; }
+.tl::before { content: ""; position: absolute; left: 0; top: 8px; width: 22px; height: 22px; border-radius: 50%; background: var(--dim); }
+.tl.key::before { background: var(--lamp); box-shadow: 0 0 24px 6px rgba(255,181,71,.5); }
+.tl .date { font-family: var(--font-mono); font-size: 22px; color: var(--muted); margin-bottom: 12px; }
+.tl.key .date { color: var(--lamp); }
+.tl h3 { font-size: 30px; font-weight: 700; line-height: 1.35; margin-bottom: 14px; }
+.tl p { font-size: 23px; line-height: 1.55; color: var(--text-2); }
 
 /* ===========================================
-   SLIDE 8 — 조사 위치 선정
+   13. 조도 감쇠 개념도
    =========================================== */
-.s-place { --gx: 1380px; --gy: 560px; }
-.place-left { position: absolute; left: var(--pad-x); top: 400px; width: 860px; }
-.reason { display: flex; gap: 30px; margin-bottom: 46px; }
-.reason .i { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--lamp); color: var(--lamp); font-family: var(--font-mono); font-size: 26px; display: flex; align-items: center; justify-content: center; }
-.reason h3 { font-size: 36px; font-weight: 700; margin-bottom: 8px; }
-.reason p { font-size: 28px; line-height: 1.5; color: var(--text-2); }
-.place-card {
-    position: absolute; left: 1120px; top: 380px; width: 650px; height: 520px; border-radius: 24px;
-    background: var(--panel); border: 1.5px solid var(--panel-line); overflow: hidden;
-}
-.place-card .big { position: absolute; left: 56px; top: 60px; font-family: var(--font-display); font-weight: 800; font-size: 150px; line-height: 1; color: var(--lamp); text-shadow: 0 0 50px rgba(255,181,71,.35); }
-.place-card .big small { font-size: 54px; margin-left: 10px; }
-.place-card .cap { position: absolute; left: 60px; top: 240px; font-size: 30px; color: var(--text-2); }
-.place-card .ends { position: absolute; left: 60px; right: 60px; top: 360px; display: flex; justify-content: space-between; font-size: 28px; font-weight: 700; }
-.place-card .line { position: absolute; left: 60px; right: 60px; top: 430px; height: 4px; background: repeating-linear-gradient(90deg, var(--lamp) 0 16px, transparent 16px 30px); }
-.place-card .line::before, .place-card .line::after { content: ""; position: absolute; top: -8px; width: 20px; height: 20px; border-radius: 50%; background: var(--lamp); }
-.place-card .line::before { left: -10px; } .place-card .line::after { right: -10px; }
+.s-fall { --gx: 420px; --gy: 640px; }
+.fall { position: absolute; left: var(--pad-x); top: 380px; width: 1000px; height: 540px; }
+.fall-side { position: absolute; left: 1220px; top: 400px; width: 550px; }
+.fall-side .card { margin-bottom: 28px; }
+.fall-side .card h3 { font-size: 36px; }
+.fall-side .card p { font-size: 25px; }
 
 /* ===========================================
-   SLIDE 9 — 실제 조사 (경로 + 조도계 측정)
+   14. 두 갈래 화면
    =========================================== */
-.s-survey { --gx: 960px; --gy: 820px; }
-.survey-lead { position: absolute; left: var(--pad-x); top: 380px; width: 1500px; font-size: 34px; line-height: 1.6; color: var(--text-2); }
-.street { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 520px; height: 420px; }
-.street .ground { position: absolute; left: 0; right: 0; bottom: 60px; height: 3px; background: rgba(236,230,216,.25); }
-.street .pole { bottom: 63px; height: 250px; }
-.street .pool { position: absolute; bottom: 40px; width: 240px; height: 60px; margin-left: -118px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,181,71,.35), transparent 70%); }
-.street .mark { position: absolute; bottom: 0; transform: translateX(-50%); font-family: var(--font-mono); font-size: 20px; white-space: nowrap; }
-.street .mark.lit { color: var(--lamp); }
-.street .mark.dark { color: var(--muted); }
-.street .endpt { position: absolute; top: 40px; font-size: 28px; font-weight: 700; }
-.legend { position: absolute; right: var(--pad-x); top: 560px; display: flex; flex-direction: column; gap: 14px; font-size: 24px; color: var(--text-2); }
-.legend span { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 12px; vertical-align: middle; }
+.door { padding: 50px 56px; border-radius: 22px; min-height: 400px; }
+.door.civ { background: var(--panel); border: 1.5px solid var(--lamp-line); box-shadow: 0 0 80px rgba(255,181,71,.12); }
+.door.pub { background: var(--panel); border: 1.5px solid var(--panel-line); }
+.door .lab { font-family: var(--font-mono); font-size: 22px; letter-spacing: .14em; color: var(--lamp); margin-bottom: 18px; }
+.door.pub .lab { color: #9fb4ff; }
+.door h3 { font-family: var(--font-display); font-weight: 800; font-size: 60px; margin-bottom: 18px; }
+.door .who { font-size: 28px; color: var(--muted); margin-bottom: 30px; }
+.door p { font-size: 28px; line-height: 1.6; color: var(--text-2); }
+.url { position: absolute; left: var(--pad-x); top: 880px; font-family: var(--font-mono); font-size: 26px; color: var(--lamp); letter-spacing: .04em; }
+.url span { color: var(--muted); margin-right: 20px; }
 
 /* ===========================================
-   SLIDE 10 — 조사 중 어려움 (3 카드)
+   16. 조도 추정 우선순위 (계단)
    =========================================== */
-.s-hard { --gx: 400px; --gy: 300px; }
-.cols3.hard { top: 400px; }
-.cols3.hard .card { min-height: 480px; }
-.cols3.hard .card h3 { font-size: 54px; }
-.cols3.hard .card p { font-size: 30px; }
-.cols3.hard .card .q { position: absolute; left: 44px; right: 44px; bottom: 44px; padding-top: 22px; border-top: 1px solid var(--panel-line); font-family: var(--font-mono); font-size: 22px; letter-spacing: .04em; color: var(--lamp); }
+.ladder { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 370px; }
+.rung { display: grid; grid-template-columns: 90px 380px 1fr; align-items: center; padding: 26px 34px; margin-bottom: 18px; border-radius: 14px; background: var(--panel); border: 1.5px solid var(--panel-line); }
+.rung .p { font-family: var(--font-mono); font-size: 34px; color: var(--lamp); }
+.rung h3 { font-size: 34px; font-weight: 700; }
+.rung p { font-size: 26px; line-height: 1.5; color: var(--text-2); }
+.rung.first { border-color: var(--lamp-line); box-shadow: 0 0 50px rgba(255,181,71,.12) inset; }
+.rung.none { background: rgba(20,27,51,.35); border-style: dashed; border-color: var(--dim); }
+.rung.none .p, .rung.none h3 { color: var(--muted); }
 
 /* ===========================================
-   SLIDE 11 — CLOSING
+   18. 겹침 집계 다이어그램
+   =========================================== */
+.s-overlap { --gx: 1100px; --gy: 640px; }
+.ovl { position: absolute; left: 330px; top: 370px; width: 1260px; height: 360px; }
+.ovl .axis { position: absolute; left: 0; right: 0; top: 300px; height: 2px; background: rgba(236,230,216,.35); }
+.ovl .tick { position: absolute; top: 312px; transform: translateX(-50%); font-family: var(--font-mono); font-size: 22px; color: var(--muted); }
+.ovl .tick::before { content: ""; position: absolute; left: 50%; top: -18px; width: 2px; height: 12px; background: rgba(236,230,216,.35); }
+.ovl .bar { position: absolute; height: 56px; border-radius: 10px; display: flex; align-items: center; padding-left: 22px; font-size: 26px; font-weight: 700; }
+.ovl .bar.a { top: 40px; background: rgba(159,180,255,.22); border: 1.5px solid rgba(159,180,255,.6); }
+.ovl .bar.b { top: 120px; background: rgba(159,180,255,.22); border: 1.5px solid rgba(159,180,255,.6); }
+.ovl .hit { position: absolute; top: 20px; height: 280px; background: rgba(255,181,71,.16); border-left: 2px dashed var(--lamp); border-right: 2px dashed var(--lamp); }
+.ovl .hit-tag { position: absolute; top: 210px; transform: translateX(-50%); padding: 10px 22px; border-radius: 30px; background: var(--lamp); color: #1a1406; font-size: 26px; font-weight: 700; white-space: nowrap; }
+.ovl-note { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 760px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.s-civ .card { padding: 30px 40px 34px; }
+.s-civ .card h3 { font-size: 40px; margin-bottom: 10px; }
+.s-civ .body { top: 360px; }
+
+/* ===========================================
+   19. 조치 단계 파이프라인
+   =========================================== */
+.pipe { display: flex; align-items: center; gap: 0; margin-top: 8px; }
+.pipe .st { flex: 1; padding: 22px 10px; text-align: center; font-size: 26px; font-weight: 700; border: 1.5px solid var(--panel-line); background: var(--panel); border-radius: 12px; }
+.pipe .st.last { border-color: var(--lamp-line); color: var(--lamp); }
+.pipe .ar { flex: none; width: 46px; text-align: center; font-family: var(--font-mono); font-size: 28px; color: var(--lamp); }
+
+/* ===========================================
+   24. 선순환 고리
+   =========================================== */
+.loop { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 380px; height: 200px; }
+.loop .pipe .st { font-size: 30px; padding: 30px 10px; }
+.loop .back { position: absolute; left: 6%; right: 6%; top: 120px; height: 60px; border: 2px dashed var(--lamp-line); border-top: none; border-radius: 0 0 30px 30px; }
+.loop .back span { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); padding: 0 18px; background: #0d1326; font-family: var(--font-mono); font-size: 20px; color: var(--lamp); white-space: nowrap; }
+
+/* ===========================================
+   25. CLOSING
    =========================================== */
 .s-end { --gx: 1700px; --gy: 940px; }
-.s-end .statement { top: 330px; font-size: 92px; }
-.s-end .thanks { position: absolute; left: var(--pad-x); top: 780px; font-family: var(--font-mono); font-size: 28px; letter-spacing: .3em; color: var(--lamp); }
+.s-end .statement { top: 300px; font-size: 90px; }
+.s-end .thanks { position: absolute; left: var(--pad-x); top: 760px; font-family: var(--font-mono); font-size: 28px; letter-spacing: .3em; color: var(--lamp); }
+.s-end .who { position: absolute; left: var(--pad-x); top: 820px; font-size: 24px; color: var(--muted); }
 
 /* ===========================================
-   INLINE EDITING — E 키 또는 왼쪽 위 모서리로 편집 모드
+   INLINE EDITING — E 키 / 왼쪽 위 모서리
    =========================================== */
 .edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
-.edit-toggle {
-    position: fixed; top: 18px; left: 18px; z-index: 10001; padding: 10px 16px; border-radius: 10px;
-    border: 1px solid var(--lamp-line); background: #141b33; color: var(--lamp); font: 14px var(--font-mono); cursor: pointer;
-    opacity: 0; pointer-events: none; transition: opacity .3s ease;
-}
+.edit-toggle { position: fixed; top: 18px; left: 18px; z-index: 10001; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--lamp-line); background: #141b33; color: var(--lamp); font: 14px var(--font-mono); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
 .edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
 body.editing [contenteditable="true"] { outline: 1px dashed rgba(255,181,71,.45); outline-offset: 6px; }
 body.editing [contenteditable="true"]:focus { outline: 2px solid var(--lamp); }
@@ -333,43 +355,60 @@ body.editing [contenteditable="true"]:focus { outline: 2px solid var(--lamp); }
     <div class="route"></div>
     <div class="walked" id="walked"></div>
     <div class="walker" id="walker"></div>
-    <div class="route-label start">해님 지역아동센터</div>
-    <div class="route-label end">그린빌라</div>
+    <div class="route-label start">지역아동센터</div>
+    <div class="route-label end">용머리마을 그린빌라</div>
     <div class="pager" id="pager"></div>
 
     <!-- ========== 1. 표지 ========== -->
     <section class="slide s-title active">
-        <div class="kicker reveal d1">국제문제 해결 프로젝트 · <b>21:00</b> · 전주 용머리 마을</div>
-        <h1 class="reveal d2">전주시 아동의<br><span class="glow">야간 귀갓길</span> 개선</h1>
-        <p class="sub reveal d3">차량 지원도, 보호자 동행도 닿지 않는 마지막 도보 구간. 그 ‘안전 공백’의 밝기를 직접 걸으며 재었습니다.</p>
-        <div class="team reveal d4">제작 보고서 발표</div>
-        <div class="pole reveal d5" style="left:1380px; bottom:80px; height:340px"></div>
-        <div class="pole off reveal d5" style="left:1560px; bottom:80px; height:300px"></div>
-        <div class="pole reveal d5" style="left:1720px; bottom:80px; height:340px"></div>
+        <div class="kicker reveal d1">국제문제 해결 프로젝트 · 최종 결과 발표 · <b>21:00</b></div>
+        <h1 class="reveal d2">조도 실측과 주민 제보로<br>만드는 <span class="glow">「전주 밤길」</span></h1>
+        <p class="sub reveal d3">전주 아동·주민의 야간 귀갓길 개선 — 완산구 야간 보행 지도</p>
+        <div class="team reveal d4">
+            <div class="tn">9조 QBROTHER</div>
+            <div class="tm"><b>조용준</b> 환경공학과 &nbsp;·&nbsp; <b>정지욱</b> 컴퓨터인공지능학부 &nbsp;·&nbsp; <b>신윤서</b> 정치외교학과</div>
+        </div>
+        <div class="pole reveal d5" style="left:1420px; bottom:80px; height:340px"></div>
+        <div class="pole off reveal d5" style="left:1590px; bottom:80px; height:300px"></div>
+        <div class="pole reveal d5" style="left:1740px; bottom:80px; height:340px"></div>
     </section>
 
     <!-- ========== 2. 목차 ========== -->
     <section class="slide s-agenda">
         <div class="kicker reveal d1">CONTENTS</div>
-        <h2 class="h2 reveal d2">오늘 걸어갈 <span class="glow">네 구간</span></h2>
+        <h2 class="h2 reveal d2">오늘 걸어갈 <span class="glow">다섯 구간</span></h2>
         <div class="agenda">
-            <div class="stop reveal d2"><div class="pole"></div><div class="num">01</div><div class="name">문제의식</div><p class="desc">야간 귀갓길의 ‘안전 공백’</p></div>
-            <div class="stop reveal d3"><div class="pole"></div><div class="num">02</div><div class="name">아이디어<br>설계</div><p class="desc">일회성 조사에서 상시 관리체계로</p></div>
-            <div class="stop reveal d4"><div class="pole"></div><div class="num">03</div><div class="name">실제<br>조사 과정</div><p class="desc">위치 선정과 야간 조도 측정</p></div>
-            <div class="stop reveal d5"><div class="pole"></div><div class="num">04</div><div class="name">조사 중<br>어려움</div><p class="desc">기준 · 우선순위 · 점검 횟수</p></div>
+            <div class="stop reveal d2"><div class="pole"></div><div class="num">01</div><div class="name">문제의식</div><p class="desc">원도심의 어두운 밤길과 마지막 도보 구간</p></div>
+            <div class="stop reveal d3"><div class="pole"></div><div class="num">02</div><div class="name">주제 선정<br>· 해외 사례</div><p class="desc">브레인스토밍부터 멜버른 사례까지</p></div>
+            <div class="stop reveal d4"><div class="pole"></div><div class="num">03</div><div class="name">현장 조사</div><p class="desc">11월 30일 밤, 용머리마을 조도 실측</p></div>
+            <div class="stop reveal d5"><div class="pole"></div><div class="num">04</div><div class="name">「전주 밤길」</div><p class="desc">완산구 야간 보행 지도 웹 서비스</p></div>
+            <div class="stop reveal d6"><div class="pole"></div><div class="num">05</div><div class="name">결론</div><p class="desc">성과 · 한계 · 향후 계획</p></div>
         </div>
     </section>
 
-    <!-- ========== 3. 문제의식 — 문장 ========== -->
-    <section class="slide s-statement">
-        <div class="kicker reveal d1"><b>01</b> 문제의식 · 전주시 야간 귀갓길 치안</div>
-        <p class="statement reveal d2">해가 진 뒤,<br><span class="glow">어둡고 낙후된 골목</span>을<br>아이 혼자 걷는다면</p>
-        <p class="statement-sub reveal d3">늦은 시간 귀가하는 아동은 주변 환경 때문에 심리적 두려움과 압박감을 느낄 것이라 보고, 지역아동센터에서 집까지의 마지막 귀가 구간에 주목했습니다.</p>
+    <!-- ========== 3. 문제의식 — 원도심 소외 ========== -->
+    <section class="slide" style="--gx:560px; --gy:820px">
+        <div class="kicker reveal d1"><b>01</b> 문제의식 · 전주에서 우리가 실제로 겪는 불편</div>
+        <h2 class="h2 reveal d2">가로등이 있어도 <span class="glow">어두운</span> 원도심 골목</h2>
+        <div class="body grid g2">
+            <div class="city new reveal d3">
+                <div class="lab">신도시 · 번화가</div>
+                <h3>자원이 모이는 곳</h3>
+                <p>외곽 신도시 개발이 이어지며 버스·예산 같은 한정된 자원이 신도시로 분산. 객사·대학가처럼 유동인구와 건물이 많은 곳은 밝다.</p>
+                <div class="chips"><span class="chip">에코시티</span><span class="chip">혁신도시</span><span class="chip">효천지구</span><span class="chip">만성지구</span></div>
+            </div>
+            <div class="city old reveal d4">
+                <div class="lab">원도심</div>
+                <h3>상대적으로 소외된 곳</h3>
+                <p>진북동 같은 원도심은 행정·재정 자원에서 밀려나, 가로등이 있어도 골목이 어둡고 불안하다.</p>
+                <div class="chips"><span class="chip">진북동</span><span class="chip">용머리마을</span></div>
+            </div>
+        </div>
     </section>
 
-    <!-- ========== 4. 문제의식 — 안전 공백 ========== -->
+    <!-- ========== 4. 문제의식 — 마지막 도보 구간 ========== -->
     <section class="slide s-gap">
-        <div class="kicker reveal d1"><b>01</b> 문제의식</div>
+        <div class="kicker reveal d1"><b>01</b> 문제의식 · 가장 크게 겪는 사람</div>
         <h2 class="h2 reveal d2">아무도 닿지 않는 <span class="glow">마지막 도보 구간</span></h2>
         <div class="flow">
             <div class="node reveal d2" style="left:0">지역아동센터</div>
@@ -382,110 +421,332 @@ body.editing [contenteditable="true"]:focus { outline: 2px solid var(--lamp); }
             <div class="node reveal d4" style="left:1515px">집</div>
         </div>
         <div class="notes">
-            <div class="note reveal d5"><div class="t">좁은 골목 · 주거지 안쪽</div><p>차량이 들어가기 어려워 결국 아이가 걸어야 하는 구간이 생긴다</p></div>
-            <div class="note reveal d6"><div class="t">시간에 따라 달라지는 길</div><p>하원 시간과 주변 상점 영업 여부에 따라 보행 환경이 바뀐다</p></div>
+            <div class="note reveal d5"><div class="t">좁은 골목 · 주거지 안쪽</div><p>차량 접근이 어려워 결국 걸어야 하는 구간</p></div>
+            <div class="note reveal d6"><div class="t">시간에 따라 바뀌는 길</div><p>하원 시간과 상점 영업 여부에 따라 보행환경이 크게 달라짐</p></div>
+            <div class="note reveal d7"><div class="t">2026 전주시 야간 연장돌봄</div><p>지역아동센터 8곳 · 다함께돌봄센터 2곳 → 돌봄 이후의 이동까지 살펴야</p></div>
         </div>
     </section>
 
-    <!-- ========== 5. 아이디어 설계 — 문장 ========== -->
-    <section class="slide s-statement" style="--gx:1560px; --gy:980px">
-        <div class="kicker reveal d1"><b>02</b> 아이디어 설계</div>
-        <p class="statement reveal d2">한 번의 조사에서<br><span class="glow">고령자가 함께하는</span><br>지속적인 관리체계로</p>
-        <p class="statement-sub reveal d3">조사로 끝나지 않고, 동네의 밤길을 계속 지켜볼 수 있는 구조를 설계했습니다.</p>
+    <!-- ========== 5. 문제의식 — 선행연구 ========== -->
+    <section class="slide" style="--gx:1560px; --gy:960px">
+        <div class="kicker reveal d1"><b>01</b> 문제의식 · 선행연구</div>
+        <p class="statement reveal d2">중요한 건 시설의 <span style="color:var(--muted)">‘개수’</span>가 아니라<br><span class="glow">실제로 얼마나 밝은지</span>,<br>어디서 불안을 느끼는지</p>
+        <p class="statement-sub reveal d3">안전시설은 범죄 건수가 많은 곳에 설치되지만, 시민이 느끼는 범죄 두려움을 유의미하게 줄이지는 못했다.</p>
+        <div class="source reveal d4">김우림·박재완(2023), 「서울시 안전시설이 여성의 범죄두려움에 미치는 영향 분석」</div>
     </section>
 
-    <!-- ========== 6. 아이디어 설계 — 조사 범위 ========== -->
-    <section class="slide s-scope">
-        <div class="kicker reveal d1"><b>02</b> 아이디어 설계 · 조사 범위 확정</div>
-        <h2 class="h2 reveal d2">‘야간 연장 돌봄’ ≠ <span class="glow">단독 귀가</span></h2>
-        <p class="scope-lead reveal d3">특정 지역아동센터를 정해 야간 연장 돌봄 이후의 귀가를 조사하되, <b>센터 실무자 인터뷰</b>로 귀가 방식을 나누어 확인합니다.</p>
-        <div class="cols3">
-            <div class="card reveal d4"><div class="n">A</div><h3>보호자 인계</h3><p>보호자가 센터에서 직접 아이를 데려가는 경우</p></div>
-            <div class="card reveal d5"><div class="n">B</div><h3>차량 운행</h3><p>센터 차량으로 집 근처까지 이동하는 경우</p></div>
-            <div class="card focus reveal d6"><div class="n">C · 핵심 조사 대상</div><h3>하차 후 도보 구간</h3><p>차에서 내린 뒤 집까지 혼자 걷는 길</p></div>
+    <!-- ========== 6. 프로젝트 목표 ========== -->
+    <section class="slide" style="--gx:1500px; --gy:320px">
+        <div class="kicker reveal d1"><b>01</b> 프로젝트 목표</div>
+        <h2 class="h2 reveal d2">감(感)이 아니라 <span class="glow">lx</span>로</h2>
+        <div class="body goals">
+            <div class="goal reveal d3"><div class="i">1</div><div><h3>실측으로 확인</h3><p>어두운 골목을 조도계 실측 데이터(lx)로 확인한다</p></div></div>
+            <div class="goal reveal d4"><div class="i">2</div><div><h3>안 잰 골목까지 추정</h3><p>실측값 + 공공 가로등·보안등 자료로 밝기를 추정해 지도에 시각화</p></div></div>
+            <div class="goal reveal d5"><div class="i">3</div><div><h3>시민에게는 밝은 길</h3><p>아동·보호자에게 더 밝은 귀갓길을 안내하고, 주민의 불안을 제보로 모은다</p></div></div>
+            <div class="goal reveal d6"><div class="i">4</div><div><h3>행정에는 우선순위 근거</h3><p>어느 골목부터 보수·LED 설치·순찰을 검토할지 판단할 자료를 만든다</p></div></div>
         </div>
     </section>
 
-    <!-- ========== 7. 아이디어 설계 — 상시 점검 방식 ========== -->
-    <section class="slide s-compare">
-        <div class="kicker reveal d1"><b>02</b> 아이디어 설계 · 상시 점검 방식</div>
-        <h2 class="h2 reveal d2">밤길은 계속 변한다, <span class="glow">점검도 계속돼야</span> 한다</h2>
-        <div class="compare">
-            <div class="side before reveal d3">
-                <div class="lab">BEFORE</div>
-                <h3>대학생 팀의<br>일회성 현장 조사</h3>
+    <!-- ========== 7. 주제 선정 과정 ========== -->
+    <section class="slide" style="--gx:960px; --gy:420px">
+        <div class="kicker reveal d1"><b>02</b> 주제 선정 과정</div>
+        <h2 class="h2 reveal d2">불편 목록에서 <span class="glow">한 골목</span>까지</h2>
+        <div class="timeline">
+            <div class="tl reveal d2"><div class="date">9.8 – 9.12</div><h3>불편 브레인스토밍</h3><p>교통 격차, 이지콜 대기, 밤샘주차, 원룸 주거환경, 어두운 밤길 등</p></div>
+            <div class="tl reveal d3"><div class="date">9.15 – 9.20</div><h3>후보 5개 주제</h3><p>주제별 방문 후보국 매칭, 태국·말레이시아 사례 조사</p></div>
+            <div class="tl key reveal d4"><div class="date">9.22 – 9.23</div><h3>가로등 주제 확정</h3><p>직접 겪는 문제 · 현장 조사 가능 · 대학생 수준 해결안</p></div>
+            <div class="tl reveal d5"><div class="date">9.28 – 9.29</div><h3>전주 후보지 5곳</h3><p>데이터 기준 선정, 가로등·보안등 API 신청, 선행연구 검토</p></div>
+            <div class="tl reveal d6"><div class="date">10.27</div><h3>중간 피드백</h3><p>시각화 방식, 어느 골목 어디부터, 어떤 시설의 아이인지 구체화</p></div>
+            <div class="tl key reveal d7"><div class="date">10 – 11월</div><h3>방향 확정</h3><p>아동센터 마지막 도보 구간, 고령자 상시 점검, 멜버른 비교</p></div>
+        </div>
+    </section>
+
+    <!-- ========== 8. 해외 사례 — 멜버른 ========== -->
+    <section class="slide" style="--gx:1500px; --gy:700px">
+        <div class="kicker reveal d1"><b>02</b> 해외 사례 · 호주 빅토리아주 멜버른권</div>
+        <h2 class="h2 reveal d2">측정 · 체감 · 행정을 <span class="glow">모두 갖춘 곳</span></h2>
+        <p class="lead reveal d3">태국·말레이시아·뉴질랜드 등을 검토한 뒤, 주제가 “조도 측정 + 주민 체감 + 행정 연계”로 좁혀지며 최종 방문 지역을 멜버른권으로 정했다.</p>
+        <div class="body low grid g2">
+            <div class="card reveal d4">
+                <div class="n">MONASH UNIVERSITY XYX LAB · ARUP</div>
+                <h3>밝기 ≠ 안전감</h3>
+                <p>여성·소녀의 야간 경험 900건 이상을 분석. 무조건 밝은 조명보다 명암 대비·사물 식별·공간 이용 상황이 중요하다.</p>
+            </div>
+            <div class="card reveal d5">
+                <div class="n">CROWDSPOT · CASEY CITY COUNCIL</div>
+                <h3>YourGround → YourWalk</h3>
+                <p>불안·안전감을 공간정보로 모으고, 조명·접근성 자료를 결합해 이용자 경로 안내 + 지자체 대시보드로 발전.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 9. 해외 사례 — 적용한 시사점 ========== -->
+    <section class="slide" style="--gx:460px; --gy:860px">
+        <div class="kicker reveal d1"><b>02</b> 해외 사례 · 전주형 지도에 적용한 것</div>
+        <h2 class="h2 reveal d2">멜버른에서 가져온 <span class="glow">세 가지 원칙</span></h2>
+        <div class="body grid g3">
+            <div class="card focus reveal d3"><div class="n">01</div><h3>수치와 체감을 분리</h3><p>조도 수치만으로 위험을 단정하지 않는다. 실측 조도와 주민 제보를 따로 수집한다.</p></div>
+            <div class="card focus reveal d4"><div class="n">02</div><h3>화면을 둘로</h3><p>시민용(경로 안내)과 행정용(우선순위 대시보드) 화면을 나눈다.</p></div>
+            <div class="card focus reveal d5"><div class="n">03</div><h3>“자료 부족”은 그대로</h3><p>자료가 없거나 오래된 곳은 안전하다고 보지 않고 명확히 표시한다.</p></div>
+        </div>
+    </section>
+
+    <!-- ========== 10. Design Thinking ========== -->
+    <section class="slide" style="--gx:1500px; --gy:500px">
+        <div class="kicker reveal d1"><b>02</b> Design Thinking 결과</div>
+        <h2 class="h2 reveal d2">재고, 고르고, <span class="glow">요청한다</span></h2>
+        <p class="lead reveal d3">범위: 전주시 용머리마을 인근 &nbsp;·&nbsp; 핵심 문제: 아동이 편안하게 귀가하기 어려운 환경</p>
+        <div class="body low grid g3">
+            <div class="card reveal d4"><div class="n">STEP 1 · 측정</div><h3>조도계로 직접</h3><p>그린빌라 ↔ 지역아동센터 가는 길을 조도계로 측정·기록</p></div>
+            <div class="card reveal d5"><div class="n">STEP 2 · 선정</div><h3>기준점 이하 골라내기</h3><p>기준 조도 이하 장소마다 골목길 전용 LED 설치 장소 선정</p></div>
+            <div class="card reveal d6"><div class="n">STEP 3 · 요청</div><h3>기관에 제출</h3><p>자료와 결과물을 시청·관련 기관에 제출해 개선 요청</p></div>
+        </div>
+        <div class="source reveal d7" style="top:900px; color:var(--lamp)">기대 변화 → 밝은 환경 속에서 아동이 두려움 없이 편안하게 귀가</div>
+    </section>
+
+    <!-- ========== 11. 현장 조사 — 방법 ========== -->
+    <section class="slide" style="--gx:1560px; --gy:820px">
+        <div class="kicker reveal d1"><b>03</b> 현장 조사 · 2026.11.30 야간 · 용머리마을</div>
+        <h2 class="h2 reveal d2">해가 진 뒤, <span class="glow">조도계 한 대</span>로</h2>
+        <div class="body grid g2" style="grid-template-columns: 1fr 1.15fr">
+            <div class="card reveal d3">
+                <div class="n">조사 방법</div>
                 <ul>
-                    <li>조명 고장, 적치물 발생 등 계속되는 변화를 반영하기 어려움</li>
-                    <li>시설 개선 후에도 관리가 끊길 수 있음</li>
+                    <li>조도계를 중고 거래로 구매 (2대 시도, 1대 확보)</li>
+                    <li>골목을 걸으며 조도 측정</li>
+                    <li>조명 위치 · 점등/소등 상태 기록</li>
+                    <li>개선이 필요해 보이는 구간을 지도에 표시</li>
                 </ul>
             </div>
-            <div class="arrow reveal d4">→</div>
-            <div class="side after reveal d5">
-                <div class="lab">AFTER</div>
-                <h3>지역 고령자<br>유급 보행환경 조사원</h3>
+            <div class="card focus reveal d4">
+                <div class="n">측정 조건 통일</div>
                 <ul>
-                    <li>교육을 받은 지역 고령자가 조사원으로 참여</li>
-                    <li>정기적으로 길을 걸으며 상시 점검</li>
-                    <li>개선 이후에도 관리가 이어지는 구조</li>
+                    <li>같은 조도계 사용</li>
+                    <li>센서는 지면 위 1m, 수평으로 위를 향하게</li>
+                    <li>몸으로 빛을 가리지 않기</li>
+                    <li>지점마다 안정된 값을 반복 측정</li>
+                    <li>차량 전조등 등 순간값은 구분해 기록</li>
                 </ul>
             </div>
         </div>
     </section>
 
-    <!-- ========== 8. 조사 과정 — 위치 선정 ========== -->
-    <section class="slide s-place">
-        <div class="kicker reveal d1"><b>03</b> 실제 조사 과정 · 3-1 조사 위치 선정</div>
-        <h2 class="h2 reveal d2">왜 <span class="glow">용머리 마을</span>인가</h2>
-        <div class="place-left">
-            <div class="reason reveal d3"><div class="i">1</div><div><h3>실제 야간 연장 돌봄 운영</h3><p>‘해님 지역아동센터’가 마을 안에서 실제로 운영 중</p></div></div>
-            <div class="reason reveal d4"><div class="i">2</div><div><h3>상대적으로 낙후된 지역</h3><p>전주시의 다른 동네에 비해 보행 환경이 낙후됨</p></div></div>
-        </div>
-        <div class="place-card reveal d4">
-            <div class="big">15<small>분</small></div>
-            <div class="cap">센터에서 도보로 걸리는 조사 구간</div>
-            <div class="ends"><span>해님 지역아동센터</span><span>그린빌라</span></div>
-            <div class="line"></div>
+    <!-- ========== 12. 현장 조사 — 결과 숫자 ========== -->
+    <section class="slide" style="--gx:960px; --gy:640px">
+        <div class="kicker reveal d1"><b>03</b> 현장 조사 · 조사 결과</div>
+        <h2 class="h2 reveal d2">하룻밤의 기록을 <span class="glow">데이터로</span></h2>
+        <div class="body low grid g4">
+            <div class="stat reveal d3"><div class="v">10<small>장</small></div><div class="k">현장 기록 지도</div><div class="c">구간 CSV · 지도 GeoJSON으로 변환</div></div>
+            <div class="stat reveal d4"><div class="v">28<small>개</small></div><div class="k">조사 골목 구간</div><div class="c">구간 ID로 조도·조명·제보 연결</div></div>
+            <div class="stat reveal d5"><div class="v">59<small>개</small></div><div class="k">조명 시설</div><div class="c">보안등·경관등, 점등 / 소등 / 미확인 구분</div></div>
+            <div class="stat reveal d6"><div class="v">19<small>곳</small></div><div class="k">기타 조도 기록</div><div class="c">개선 필요 구간은 노란 선으로 표시</div></div>
         </div>
     </section>
 
-    <!-- ========== 9. 조사 과정 — 실제 조사 ========== -->
-    <section class="slide s-survey">
-        <div class="kicker reveal d1"><b>03</b> 실제 조사 과정 · 3-2 실제 조사</div>
-        <h2 class="h2 reveal d2">조도계를 들고, <span class="glow">골목마다</span> 멈춰 섰다</h2>
-        <p class="survey-lead reveal d3">해님 지역아동센터에서 빌라촌의 ‘그린빌라’까지 야간 조도를 측정했습니다. 가로등 아래뿐 아니라 <b style="color:var(--text)">가로등이 아예 없어 시야 확보가 어려운 곳</b>까지 모두 체크했습니다.</p>
-        <div class="street reveal d4">
-            <div class="endpt" style="left:0">센터 출발</div>
-            <div class="endpt" style="right:0">그린빌라 도착</div>
-            <div class="ground"></div>
-            <div class="pool" style="left:180px"></div><div class="pole" style="left:180px"></div>
-            <div class="pool" style="left:560px"></div><div class="pole" style="left:560px"></div>
-            <div class="pole off" style="left:1080px"></div>
-            <div class="pool" style="left:1400px"></div><div class="pole" style="left:1400px"></div>
-            <div class="mark lit" style="left:180px">● 측정</div>
-            <div class="mark lit" style="left:560px">● 측정</div>
-            <div class="mark dark" style="left:820px">○ 측정 · 가로등 없음</div>
-            <div class="mark dark" style="left:1080px">○ 측정 · 어두운 구간</div>
-            <div class="mark lit" style="left:1400px">● 측정</div>
+    <!-- ========== 13. 현장 조사 — 핵심 관측 ========== -->
+    <section class="slide s-fall">
+        <div class="kicker reveal d1"><b>03</b> 현장 조사 · 주요 관측</div>
+        <h2 class="h2 reveal d2">조명에서 <span class="glow">5m</span>만 벗어나도 <span class="glow">0.5 lx</span> 이하</h2>
+        <svg class="fall reveal d3" viewBox="0 0 1000 540" aria-label="조명에서 멀어질수록 조도가 떨어지는 개념도">
+            <defs>
+                <radialGradient id="lampPool" cx="0" cy="1" r="1">
+                    <stop offset="0" stop-color="#FFB547" stop-opacity=".55"/>
+                    <stop offset="1" stop-color="#FFB547" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+            <rect x="60" y="40" width="900" height="420" fill="url(#lampPool)"/>
+            <line x1="60" y1="460" x2="960" y2="460" stroke="rgba(236,230,216,.35)" stroke-width="2"/>
+            <line x1="60" y1="40" x2="60" y2="460" stroke="rgba(236,230,216,.35)" stroke-width="2"/>
+            <path d="M60 70 C 180 90, 260 330, 420 420 S 760 450, 960 452" fill="none" stroke="#FFB547" stroke-width="5"/>
+            <line x1="420" y1="40" x2="420" y2="460" stroke="#FF6B5B" stroke-width="2" stroke-dasharray="10 8"/>
+            <circle cx="420" cy="420" r="11" fill="#FF6B5B"/>
+            <text x="440" y="395" fill="#FF6B5B" font-family="JetBrains Mono" font-size="28">≤ 0.5 lx</text>
+            <text x="60" y="505" fill="#8B93AE" font-family="JetBrains Mono" font-size="24">조명 바로 아래</text>
+            <text x="420" y="505" fill="#ECE6D8" font-family="JetBrains Mono" font-size="24" text-anchor="middle">약 5m</text>
+            <text x="960" y="505" fill="#8B93AE" font-family="JetBrains Mono" font-size="24" text-anchor="end">거리 →</text>
+            <text x="78" y="30" fill="#8B93AE" font-family="JetBrains Mono" font-size="22">밝기 (개념도)</text>
+        </svg>
+        <div class="fall-side">
+            <div class="card reveal d4"><div class="n">옛이야기도서관 주변</div><h3>0.15 lx와 15~50 lx</h3><p>같은 장소에 두 값이 함께 기록 → 위치·조건 확인이 필요해 둘 다 보존</p></div>
+            <div class="card reveal d5"><div class="n">소등</div><h3>꺼진 보안등 다수</h3><p>있어도 켜져 있지 않은 조명이 여럿 관찰됨</p></div>
         </div>
     </section>
 
-    <!-- ========== 10. 조사 중 어려움 ========== -->
-    <section class="slide s-hard">
-        <div class="kicker reveal d1"><b>04</b> 조사 중 어려움</div>
-        <h2 class="h2 reveal d2">걸으면서 마주친 <span class="glow">세 가지 질문</span></h2>
-        <div class="cols3 hard">
-            <div class="card reveal d3"><div class="n">4-1</div><h3>조도 기준</h3><p>아이가 어느 밝기부터 두려움을 느끼는지는 사람마다 다르다. 그래서 기준을 보수적으로 잡았다.</p><div class="q">얼마나 밝아야 ‘안전’한가?</div></div>
-            <div class="card reveal d4"><div class="n">4-2</div><h3>지원 우선순위</h3><p>주민 의견을 모아 개선 순서를 정하려 했지만, 시간과 인력의 한계가 있었다.</p><div class="q">어디부터 밝혀야 하는가?</div></div>
-            <div class="card reveal d5"><div class="n">4-3</div><h3>점검 횟수</h3><p>가로등 수명과 설치 기간을 고려해 점검 주기를 정하는 일이 쉽지 않았다.</p><div class="q">얼마나 자주 확인해야 하는가?</div></div>
+    <!-- ========== 14. 전주 밤길 — 소개 ========== -->
+    <section class="slide" style="--gx:960px; --gy:560px">
+        <div class="kicker reveal d1"><b>04</b> 최종 결과물</div>
+        <h2 class="h2 reveal d2"><span class="glow">「전주 밤길」</span> 완산구 야간 보행 지도</h2>
+        <p class="lead reveal d3">첫 화면에서 가로등 불빛이 퍼진 뒤, 이용 목적을 고른다.</p>
+        <div class="body low grid g2">
+            <div class="door civ reveal d4"><div class="lab">민간</div><h3>귀갓길 찾기</h3><div class="who">어린이 · 보호자 · 주민</div><p>더 밝은 경로 안내, 어두운 골목 제보</p></div>
+            <div class="door pub reveal d5"><div class="lab">공공</div><h3>현장 위험도 확인</h3><div class="who">담당 공무원</div><p>우선 검토 순위, 조치 기록, 기관 제출용 내보내기</p></div>
+        </div>
+        <div class="url reveal d6"><span>공개 지도</span>yg23191.github.io/jeonju-night-walk</div>
+    </section>
+
+    <!-- ========== 15. 전주 밤길 — 사용한 데이터 ========== -->
+    <section class="slide" style="--gx:1500px; --gy:700px">
+        <div class="kicker reveal d1"><b>04</b> 「전주 밤길」 · 사용한 데이터</div>
+        <h2 class="h2 reveal d2">실측 위에 <span class="glow">공공 데이터</span>를 겹치다</h2>
+        <div class="body low grid g4">
+            <div class="stat reveal d3"><div class="v">8,857</div><div class="k">완산구 보안등</div><div class="c">전국보안등정보표준데이터<br>(2025.02.10 기준)</div></div>
+            <div class="stat reveal d4"><div class="v">50,500</div><div class="k">보행 경로 선분</div><div class="c">OpenStreetMap<br>보행 가능 도로·보행로</div></div>
+            <div class="stat reveal d5"><div class="v">22,604</div><div class="k">건물</div><div class="c">Overture Maps<br>빛 차폐 계산용</div></div>
+            <div class="stat reveal d6"><div class="v">3,940</div><div class="k">장소</div><div class="c">Overture Maps<br>검색·구간 이름용</div></div>
+        </div>
+        <p class="source reveal d7" style="top:860px">+ 용머리마을 현장 실측(28구간·조명 59·조도 기록 19) · 카카오 지도 배경 · 경찰청 생활안전지도 범죄주의구간(별도 레이어)</p>
+    </section>
+
+    <!-- ========== 16. 전주 밤길 — 조도 추정 방식 ========== -->
+    <section class="slide" style="--gx:1600px; --gy:420px">
+        <div class="kicker reveal d1"><b>04</b> 「전주 밤길」 · 조도 추정 방식</div>
+        <h2 class="h2 reveal d2">모든 골목을 잴 수 없으니, <span class="glow">순서</span>를 정했다</h2>
+        <div class="ladder">
+            <div class="rung first reveal d3"><div class="p">1</div><h3>현장 실측값</h3><p>같은 보행로 3m 이내의 최신 실측</p></div>
+            <div class="rung reveal d4"><div class="p">2</div><h3>구간 조도 범위 최솟값</h3><p>조사 구간의 범위 중 가장 낮은 값을 보수적으로 적용</p></div>
+            <div class="rung reveal d5"><div class="p">3</div><h3>조명 위치 기반 추정</h3><p>광도 300cd · 높이 6m · 반경 40m 가정. 모퉁이·건물에 가리면 5%만 남김, 소등 시설은 0</p></div>
+            <div class="rung none reveal d6"><div class="p">4</div><h3>“자료 부족”</h3><p>0 lx나 밝은 길로 바꾸지 않고 따로 표시 — 추정을 실측처럼 오해하지 않도록</p></div>
         </div>
     </section>
 
-    <!-- ========== 11. 마무리 ========== -->
+    <!-- ========== 17. 전주 밤길 — 민간 화면 ========== -->
+    <section class="slide s-civ" style="--gx:420px; --gy:820px">
+        <div class="kicker reveal d1"><b>04</b> 「전주 밤길」 · 민간 화면</div>
+        <h2 class="h2 reveal d2">밝은 귀갓길 찾기와 <span class="glow">어두운 길 제보</span></h2>
+        <div class="body grid g2" style="gap:28px">
+            <div class="card focus reveal d3"><div class="n">경로 비교</div><h3>최단 vs 밝기 우선</h3><p>거리, 예상 시간(분당 70m), 기준 미만 어두운 구간 길이, 추가 이동 거리를 나란히 비교</p></div>
+            <div class="card reveal d4"><div class="n">조도 기준 슬라이더</div><h3>기본 5 lx <span style="font-size:28px;color:var(--muted)">(0.5~20 lx)</span></h3><p>기준을 바꾸면 어두운 지점(<span style="color:var(--alert)">●</span> 빨간 점)과 대체 경로가 즉시 다시 계산</p></div>
+            <div class="card reveal d5"><div class="n">“앞쪽 길이 어두워요”</div><h3>바라보는 골목 제보</h3><p>현재 위치·방향으로 첫 모퉁이까지 자동 선택 → 사유 선택(어두워요 / 불안해요 / 둘 다)</p></div>
+            <div class="card reveal d6"><div class="n">개인정보 보호</div><h3>구간·사유·시각만 저장</h3><p>위치·방향은 구간 선택에만 쓰고 저장하지 않음. 아동의 이름·주소·이동 기록 미수집</p></div>
+        </div>
+    </section>
+
+    <!-- ========== 18. 전주 밤길 — 공공: 겹침 집계 ========== -->
+    <section class="slide s-overlap">
+        <div class="kicker reveal d1"><b>04</b> 「전주 밤길」 · 공공 화면 · 겹침 집계</div>
+        <h2 class="h2 reveal d2">겹친 만큼만 <span class="glow">두 번</span> 센다</h2>
+        <div class="ovl">
+            <div class="hit reveal d5" style="left:504px; width:252px"></div>
+            <div class="bar a reveal d3" style="left:0; width:756px">A의 제보 · 0~30m</div>
+            <div class="bar b reveal d4" style="left:504px; width:756px">B의 제보 · 20~50m</div>
+            <div class="hit-tag reveal d6" style="left:630px">20~30m = 2회</div>
+            <div class="axis"></div>
+            <div class="tick" style="left:0">0m</div>
+            <div class="tick" style="left:252px">10</div>
+            <div class="tick" style="left:504px">20</div>
+            <div class="tick" style="left:756px">30</div>
+            <div class="tick" style="left:1008px">40</div>
+            <div class="tick" style="left:1260px">50m</div>
+        </div>
+        <div class="ovl-note">
+            <div class="note reveal d7"><div class="t">약 10m 단위 집계</div><p>실제 도로 위에서 나눠 세고, 붙어 있는 다른 골목·평행 도로는 따로 집계</p></div>
+            <div class="note reveal d8"><div class="t">중복 방지</div><p>같은 제보 재전송, 같은 브라우저의 같은 날 반복 제보는 1회로 처리</p></div>
+        </div>
+    </section>
+
+    <!-- ========== 19. 전주 밤길 — 공공: 순위·조치·내보내기 ========== -->
+    <section class="slide" style="--gx:1500px; --gy:460px">
+        <div class="kicker reveal d1"><b>04</b> 「전주 밤길」 · 공공 화면 · 담당 공무원용</div>
+        <h2 class="h2 reveal d2">주민 제보 기반 <span class="glow">우선 검토 순위</span></h2>
+        <div class="body grid g2" style="gap:28px">
+            <div class="card reveal d3"><div class="n">순위 기준</div><h3>제보 횟수 → 날짜 수 → 최근일</h3><p>기본 최근 30일(7일·90일·직접 지정). 실측 조도·소등 여부·범죄주의구간을 함께, 없으면 “자료 미확인”</p></div>
+            <div class="card reveal d4"><div class="n">기관 제출용 내보내기</div><h3>CSV · GeoJSON</h3><p>순위 목록은 CSV, 구간 도형·집계는 GeoJSON. 조회 기간·집계 기준·생성일 포함</p></div>
+        </div>
+        <div class="reveal d5" style="position:absolute; left:150px; right:150px; top:780px">
+            <div style="font-family:var(--font-mono); font-size:22px; letter-spacing:.1em; color:var(--muted); margin-bottom:16px">검토·조치 기록 (인증된 담당자)</div>
+            <div class="pipe">
+                <div class="st">미검토</div><div class="ar">→</div>
+                <div class="st">현장 확인 예정</div><div class="ar">→</div>
+                <div class="st">확인 완료</div><div class="ar">→</div>
+                <div class="st">조치 진행</div><div class="ar">→</div>
+                <div class="st last">조치 완료</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 20. 전주 밤길 — 동작 검증 ========== -->
+    <section class="slide" style="--gx:760px; --gy:700px">
+        <div class="kicker reveal d1"><b>04</b> 「전주 밤길」 · 동작 검증 (2026.12.5 기준)</div>
+        <h2 class="h2 reveal d2">실제로 <span class="glow">돌아가는지</span> 확인했다</h2>
+        <div class="body low grid g3">
+            <div class="stat reveal d3"><div class="v">50<small>개</small></div><div class="k">자동 단위 검사 통과</div><div class="c">프로덕션 빌드 통과</div></div>
+            <div class="stat reveal d4"><div class="v">2<small>대</small></div><div class="k">독립 브라우저 공유 검사</div><div class="c">두 기기 제보 합산, 공무원 화면 순위 = 내보낸 파일</div></div>
+            <div class="card reveal d5"><div class="n">경계 상황 점검</div><ul><li>부분 겹침 · 평행 골목</li><li>중복 제출 · 조회 기간 변경</li><li>기준 변경 시 경로 전환</li><li>모바일 화면</li></ul></div>
+        </div>
+    </section>
+
+    <!-- ========== 21. 역할 분담 ========== -->
+    <section class="slide" style="--gx:960px; --gy:300px">
+        <div class="kicker reveal d1"><b>05</b> 역할 분담</div>
+        <h2 class="h2 reveal d2">9조 <span class="glow">Qbrother</span></h2>
+        <div class="body grid g3">
+            <div class="card focus reveal d3"><div class="n">팀장 · 환경공학과</div><h3>조용준</h3><ul><li>일정·회의 운영, 방문국가 조사</li><li>현장 조사 진행 (조도계 확보·차량 이동)</li><li>프로토타입·개발 명세 작성</li><li>최종 발표</li></ul></div>
+            <div class="card reveal d4"><div class="n">정치외교학과</div><h3>신윤서</h3><ul><li>해외 사례(태국·말레이시아) 조사</li><li>가로등·보안등 API 신청, 선행연구 검토</li><li>현장 조사 참여·기록</li><li>보고서, 발표 자료(문제의식~어려움)</li></ul></div>
+            <div class="card reveal d5"><div class="n">컴퓨터인공지능학부</div><h3>정지욱</h3><ul><li>교통 문제·재생에너지 전력망 비교 조사</li><li>데이터 기반 후보지 5곳 선정</li><li>웹 서비스 구현·보완·검증</li><li>발표 자료(기능 소개)</li></ul></div>
+        </div>
+    </section>
+
+    <!-- ========== 22. 성과 ========== -->
+    <section class="slide" style="--gx:360px; --gy:960px">
+        <div class="kicker reveal d1"><b>05</b> 결론 · 성과</div>
+        <p class="statement reveal d2" style="font-size:86px">막연한 “어두운 밤길”을<br><span class="glow">한 골목의 데이터</span>로,<br>데이터를 <span class="glow">쓰이는 지도</span>로</p>
+        <p class="statement-sub reveal d3" style="top:700px">시민에게는 더 밝은 길을, 행정에는 개선 우선순위의 근거를. 특히 “밝기 수치”와 “체감 불안”을 분리해 모으고, 자료 없는 곳을 안전하다고 판단하지 않도록 설계했다.</p>
+    </section>
+
+    <!-- ========== 23. 한계 및 어려움 ========== -->
+    <section class="slide" style="--gx:1500px; --gy:300px">
+        <div class="kicker reveal d1"><b>05</b> 결론 · 한계 및 조사 중 어려움</div>
+        <h2 class="h2 reveal d2">아직 <span class="glow">밝히지 못한</span> 곳</h2>
+        <div class="body grid g3" style="gap:24px">
+            <div class="card muted reveal d3"><div class="n">01</div><h3 style="font-size:36px">고령자 조사원 미실시</h3><p style="font-size:24px">시간 제약으로 노인복지관 등과의 섭외까지 진행하지 못함</p></div>
+            <div class="card muted reveal d4"><div class="n">02</div><h3 style="font-size:36px">측정 규모</h3><p style="font-size:24px">조도계 1대, 하루 야간 조사. 일부 구간(완산2·3길 등) 현장 대조 필요</p></div>
+            <div class="card muted reveal d5"><div class="n">03</div><h3 style="font-size:36px">조도 기준 설정</h3><p style="font-size:24px">“어둡다”의 기준(기본 5 lx) 근거가 어려워 사용자 조절로 대응</p></div>
+            <div class="card muted reveal d6"><div class="n">04</div><h3 style="font-size:36px">시설 상태 자료 부족</h3><p style="font-size:24px">점등·고장·설치 시기 정보가 없어 점검 주기는 과제로 남음</p></div>
+            <div class="card muted reveal d7"><div class="n">05</div><h3 style="font-size:36px">우선순위 고도화</h3><p style="font-size:24px">거주 인구·아동 이용 현황 같은 자료는 아직 미반영</p></div>
+            <div class="card muted reveal d8"><div class="n">06</div><h3 style="font-size:36px">운영 환경</h3><p style="font-size:24px">공유 서버는 로컬 검증 단계, 범죄주의구간은 키 연결 필요, 중복 방지는 브라우저 기준</p></div>
+        </div>
+    </section>
+
+    <!-- ========== 24. 향후 계획 ========== -->
+    <section class="slide" style="--gx:960px; --gy:520px">
+        <div class="kicker reveal d1"><b>05</b> 결론 · 향후 계획</div>
+        <h2 class="h2 reveal d2">한 번으로 끝나지 않는 <span class="glow">선순환</span></h2>
+        <div class="loop reveal d3">
+            <div class="pipe">
+                <div class="st">문제 발견</div><div class="ar">→</div>
+                <div class="st">자료 검수</div><div class="ar">→</div>
+                <div class="st">기관 전달</div><div class="ar">→</div>
+                <div class="st">개선</div><div class="ar">→</div>
+                <div class="st last">재측정</div>
+            </div>
+            <div class="back"><span>↺ 다시 문제 발견으로</span></div>
+        </div>
+        <div class="grid g4" style="position:absolute; left:150px; right:150px; top:640px; gap:24px">
+            <div class="card reveal d4" style="padding:32px 34px"><div class="n">추가 실측</div><p style="font-size:24px">완산구 실측을 더 모아 추정 모델과 학습 기반 예측의 오차 비교</p></div>
+            <div class="card reveal d5" style="padding:32px 34px"><div class="n">기관 제출</div><p style="font-size:24px">소등 수리·LED 신설·재측정 후보를 전주시청 등에 제출</p></div>
+            <div class="card reveal d6" style="padding:32px 34px"><div class="n">고령자 조사원</div><p style="font-size:24px">한국노인인력개발원 2023 시범사업(시니어 52명) 참고, 시범 운영</p></div>
+            <div class="card reveal d7" style="padding:32px 34px"><div class="n">멜버른 현지 조사</div><p style="font-size:24px">측정 지표·행정 반영 절차를 확인해 전주형 운영안 보완</p></div>
+        </div>
+    </section>
+
+    <!-- ========== 25. 마무리 ========== -->
     <section class="slide s-end">
         <div class="kicker reveal d1">마무리</div>
-        <p class="statement reveal d2">아이의 마지막 15분을<br>밝히는 일은, <span class="glow">계속<br>지켜보는 일</span>입니다</p>
+        <p class="statement reveal d2">아이의 마지막 도보 구간을<br><span class="glow">감이 아닌 데이터로</span>,<br>한 번이 아닌 <span class="glow">계속</span> 밝히겠습니다</p>
         <div class="thanks reveal d3">감사합니다</div>
-        <div class="pole reveal d4" style="left:1700px; bottom:80px; height:360px"></div>
+        <div class="who reveal d4">9조 Qbrother · 조용준 · 정지욱 · 신윤서</div>
+        <div class="pole reveal d4" style="left:1720px; bottom:80px; height:360px"></div>
+    </section>
+
+    <!-- ========== 26. 부록 — 예상 질문 ========== -->
+    <section class="slide" style="--gx:960px; --gy:300px">
+        <div class="kicker reveal d1">부록 · 발표 예상 질문</div>
+        <h2 class="h2 reveal d2">Q &amp; A</h2>
+        <div class="body grid g3" style="top:340px">
+            <div class="card reveal d3"><div class="n">Q1</div><h3 style="font-size:34px">가로등을 늘리면 범죄율이 줄어드나요?</h3><p style="font-size:24px">범죄 감소를 입증하려는 게 아니라, 어두운 구간을 수치로 찾고 주민 불안을 모아 우선순위를 정하는 것이 목표. 제보를 범죄 수처럼 표시하지 않고, 범죄주의구간은 별도 참고 레이어로만.</p></div>
+            <div class="card reveal d4"><div class="n">Q2</div><h3 style="font-size:34px">노인을 조사원으로 활용한다는 건?</h3><p style="font-size:24px">교육받은 지역 고령자가 유급 조사원으로 지정 구간을 꾸준히 점검. 주간엔 시설·장애물, 야간엔 동행 측정. 대학생 팀·수행기관은 교육·검수·재조사.</p></div>
+            <div class="card reveal d5"><div class="n">Q3</div><h3 style="font-size:34px">안 잰 골목의 밝기, 믿을 수 있나요?</h3><p style="font-size:24px">조명 위치 기반 추정값이며 지도에 “추정”으로 구분. 실측이 있으면 항상 우선, 자료가 없으면 “자료 부족”으로 표시해 밝은 길로 계산하지 않음.</p></div>
+        </div>
     </section>
 
 </main>
@@ -511,8 +772,6 @@ class SlidePresentation {
         const fromHash = parseInt(location.hash.slice(1), 10);
         this.show(Number.isFinite(fromHash) ? fromHash - 1 : 0);
     }
-
-    /* 1920×1080 스테이지를 창 크기에 맞춰 통째로 확대/축소 */
     setupStageScale() {
         const scale = () => {
             const k = Math.min(innerWidth / 1920, innerHeight / 1080);
@@ -522,7 +781,6 @@ class SlidePresentation {
         scale();
         addEventListener('resize', scale);
     }
-
     setupKeyboard() {
         document.addEventListener('keydown', (e) => {
             if (document.body.classList.contains('editing')) return;
@@ -532,7 +790,6 @@ class SlidePresentation {
             if (e.key === 'End') this.show(this.slides.length - 1);
         });
     }
-
     setupWheel() {
         let lock = false;
         addEventListener('wheel', (e) => {
@@ -541,7 +798,6 @@ class SlidePresentation {
             this.show(this.current + (e.deltaY > 0 ? 1 : -1));
         }, { passive: true });
     }
-
     setupTouch() {
         let sx = 0, sy = 0;
         addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
@@ -550,14 +806,13 @@ class SlidePresentation {
             if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) this.show(this.current + (dx < 0 ? 1 : -1));
         }, { passive: true });
     }
-
     show(i) {
         this.current = Math.max(0, Math.min(i, this.slides.length - 1));
         this.slides.forEach((s, n) => {
             s.classList.toggle('active', n === this.current);
             s.classList.toggle('visible', n === this.current);
         });
-        /* 하단 경로: 센터(왼쪽)에서 그린빌라(오른쪽)까지 걸어감 */
+        /* 하단 경로: 아이(점)가 센터에서 집까지 걸어감 */
         const t = this.current / (this.slides.length - 1);
         const span = 1920 - 150 * 2;
         this.walker.style.left = (150 + span * t) + 'px';
@@ -575,8 +830,16 @@ const deck = new SlidePresentation();
    =========================================== */
 const editor = {
     isActive: false,
-    key: 'night-walk-deck-edits',
-    targets() { return [...document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide .kicker, .slide .node, .slide .seg-label, .slide .gap-tag, .slide .t, .slide .lab, .slide .q, .slide .name, .slide .num, .slide .n, .slide .cap, .slide .ends span, .slide .mark, .slide .endpt, .slide .thanks, .slide .team, .slide .big')]; },
+    key: 'jeonju-bamgil-final-edits',
+    _targets: null,
+    targets() {
+        if (this._targets) return this._targets;
+        const all = [...document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide div, .slide span')];
+        const hasText = (el) => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        const picked = [];
+        all.forEach(el => { if (hasText(el) && !picked.some(p => p.contains(el))) picked.push(el); });
+        return (this._targets = picked);
+    },
     load() {
         try {
             const saved = JSON.parse(localStorage.getItem(this.key) || '{}');
@@ -605,7 +868,7 @@ const editor = {
         const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = '야간귀갓길_발표.html';
+        a.download = '전주밤길_최종발표.html';
         a.click();
     }
 };
