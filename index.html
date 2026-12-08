@@ -504,6 +504,18 @@ img, video, canvas, svg { max-width: 100%; max-height: 100%; }
 .q4-rank .chip.warn { border-color: rgba(255,107,91,.6); color: var(--alert); }
 
 /* ===========================================
+   마지막. 웹 서비스 QR
+   =========================================== */
+.s-qr { --gx: 1440px; --gy: 560px; }
+.s-qr .h2 { width: 900px; }
+.s-qr .qr-lead { position: absolute; left: var(--pad-x); top: 520px; width: 860px; font-size: 32px; line-height: 1.6; color: var(--text-2); }
+.s-qr .qr-url { position: absolute; left: var(--pad-x); top: 660px; font-family: var(--font-mono); font-size: 30px; color: var(--lamp); letter-spacing: .02em; }
+.s-qr .qr-feats { position: absolute; left: var(--pad-x); top: 750px; display: flex; gap: 16px; }
+.s-qr .qr-card { position: absolute; left: 1150px; top: 210px; width: 620px; padding: 44px; border-radius: 28px; background: #F4EFE3; box-shadow: 0 0 0 1px var(--lamp-line), 0 0 90px 10px rgba(255,181,71,.28); }
+.s-qr .qr-card svg { display: block; width: 532px; height: 532px; max-width: none; max-height: none; }
+.s-qr .qr-cap { position: absolute; left: 1150px; top: 860px; width: 620px; text-align: center; font-family: var(--font-mono); font-size: 22px; letter-spacing: .2em; color: var(--muted); }
+
+/* ===========================================
    INLINE EDITING — E 키 / 왼쪽 위 모서리
    =========================================== */
 .edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
@@ -1170,6 +1182,17 @@ body.editing [contenteditable="true"]:focus { outline: 2px solid var(--lamp); }
             <div class="rr"><div class="nm">Casey City Council<small>지자체 · 가장 낮음</small></div><div class="meter"><i style="--w:32%"></i></div></div>
             <div class="chips"><span class="chip warn">1월 = 호주 대학 여름방학</span><span class="chip warn">연말연시 휴무 직후</span></div>
         </div>
+    </section>
+
+    <!-- ========== 마지막. 웹 서비스 QR ========== -->
+    <section class="slide s-qr">
+        <div class="kicker reveal d1">직접 걸어 보기 · <b>QR</b></div>
+        <h2 class="h2 reveal d2">「전주 밤길」을<br><span class="glow">지금 열어 보세요</span></h2>
+        <p class="qr-lead reveal d3">휴대폰 카메라로 QR코드를 비추면<br>완산구 야간 보행 지도가 바로 열립니다.</p>
+        <div class="qr-url reveal d4">yg23191.github.io/jeonju-night-walk</div>
+        <div class="qr-feats reveal d5"><span class="chip">조도 지도</span><span class="chip">주민 제보</span><span class="chip">귀갓길 확인</span></div>
+        <div class="qr-card reveal d3"><svg role="img" aria-label="전주 밤길 웹 서비스 QR코드 (yg23191.github.io/jeonju-night-walk)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path stroke="#0B1020" d="M0 0.5h7m1 0h1m2 0h1m2 0h5m2 0h4m1 0h7M0 1.5h1m5 0h1m2 0h2m1 0h1m3 0h2m1 0h1m1 0h2m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m2 0h5m6 0h1m1 0h2m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m2 0h2m1 0h2m1 0h1m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m3 0h4m2 0h1m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h1m5 0h4m6 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m1 0h2m3 0h3m3 0h1m2 0h1M0 8.5h1m3 0h1m1 0h3m8 0h3m1 0h1m1 0h1m1 0h5m2 0h1M2 9.5h1m2 0h1m3 0h1m1 0h1m1 0h4m1 0h1m3 0h4m3 0h3M1 10.5h1m4 0h3m1 0h2m3 0h1m1 0h1m3 0h6m2 0h1m1 0h1M0 11.5h1m1 0h1m1 0h2m3 0h1m1 0h1m2 0h2m1 0h2m2 0h1m3 0h1m5 0h1M1 12.5h2m1 0h3m1 0h1m3 0h3m3 0h1m1 0h1m3 0h1m1 0h1m1 0h2M2 13.5h3m4 0h2m1 0h1m3 0h2m1 0h1m2 0h3m4 0h1M0 14.5h2m3 0h5m2 0h2m2 0h1m1 0h2m1 0h11M1 15.5h2m1 0h1m5 0h4m3 0h1m1 0h3m3 0h2m1 0h1M0 16.5h1m1 0h1m2 0h2m4 0h5m1 0h1m2 0h2m1 0h1m2 0h1m1 0h1m2 0h1M1 17.5h2m2 0h1m1 0h1m1 0h2m2 0h6m2 0h1m1 0h2m4 0h3M1 18.5h1m1 0h2m1 0h2m3 0h2m2 0h2m1 0h1m4 0h1m1 0h1m1 0h1m1 0h1M1 19.5h2m2 0h1m1 0h1m4 0h1m3 0h1m3 0h1m1 0h1m2 0h3m3 0h1M0 20.5h2m2 0h4m1 0h2m1 0h1m1 0h3m2 0h1m2 0h1m1 0h1m1 0h4m2 0h1M0 21.5h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h1m4 0h5m1 0h1m1 0h1m1 0h1m3 0h1M6 22.5h2m1 0h2m3 0h2m1 0h1m2 0h1m2 0h1m2 0h3m2 0h1M4 23.5h1m3 0h1m2 0h8m2 0h5m1 0h1M0 24.5h2m1 0h1m2 0h4m1 0h1m5 0h1m1 0h1m1 0h8M8 25.5h5m2 0h2m1 0h1m4 0h2m3 0h1m1 0h1M0 26.5h7m1 0h2m3 0h3m1 0h1m2 0h3m1 0h1m1 0h1m1 0h2m1 0h1M0 27.5h1m5 0h1m2 0h1m1 0h1m5 0h2m2 0h1m1 0h2m3 0h1m3 0h1M0 28.5h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m2 0h1m1 0h1m3 0h6m1 0h1M0 29.5h1m1 0h3m1 0h1m3 0h1m3 0h1m1 0h2m1 0h1m2 0h2m2 0h6M0 30.5h1m1 0h3m1 0h1m2 0h4m3 0h1m1 0h2m6 0h3m1 0h1M0 31.5h1m5 0h1m5 0h2m3 0h5m1 0h2M0 32.5h7m1 0h2m4 0h2m1 0h2m1 0h5m1 0h1m5 0h1"/></svg></div>
+        <div class="qr-cap reveal d4">SCAN TO OPEN</div>
     </section>
 
 </main>
